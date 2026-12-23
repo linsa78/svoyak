@@ -35,6 +35,50 @@ const QUESTIONS = {
   '3_4': { q: 'Скорость света (км/с)?', a: '300 000' }
 };
 
+// ===== ЗВУКИ =====
+let audioCtx = null;
+
+function getAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playTone(freq, duration, type, volume) {
+  try {
+    const ctx = getAudio();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.value = freq;
+    gain.gain.value = volume || 0.25;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.stop(ctx.currentTime + duration);
+  } catch (e) {}
+}
+
+function playCorrect() {
+  // Радостный перезвон
+  playTone(523, 0.12, 'sine', 0.3);
+  setTimeout(() => playTone(659, 0.12, 'sine', 0.3), 100);
+  setTimeout(() => playTone(784, 0.25, 'sine', 0.35), 200);
+}
+
+function playWrong() {
+  // Низкий «ошибка»
+  playTone(200, 0.15, 'sawtooth', 0.2);
+  setTimeout(() => playTone(150, 0.3, 'sawtooth', 0.25), 120);
+}
+
+function playBuzz() {
+  playTone(880, 0.08, 'square', 0.15);
+}
+
 function generateRoomCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code = '';
@@ -292,10 +336,13 @@ async function awardPoints(sign) {
     const playerRef = db.ref(`rooms/${hostRoom}/players/${playerId}/score`);
     const score = (await playerRef.once('value')).val() || 0;
     await playerRef.set(score + sign * currentValue);
+
     if (sign > 0) {
+      playCorrect();
       await db.ref(`rooms/${hostRoom}/board/${state.activeCell}/used`).set(true);
       closeQuestion();
     } else {
+      playWrong();
       const locked = state.lockedPlayers || [];
       if (!locked.includes(playerId)) locked.push(playerId);
       await db.ref(`rooms/${hostRoom}/state`).update({
@@ -435,6 +482,7 @@ function startPlayer(room, name) {
 }
 
 async function buzz() {
+  playBuzz();
   await db.ref(`rooms/${playerRoom}/state`).transaction(state => {
     if (!state) return state;
     if (state.phase !== 'question') return;
@@ -448,6 +496,10 @@ async function buzz() {
 
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({
-    '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;'
+    '&': '&',
+    '<': '<',
+    '>': '>',
+    '"': '"',
+    "'": '&#39;'
   })[m]);
 }
