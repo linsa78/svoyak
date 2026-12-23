@@ -15,14 +15,24 @@
     <div class="players-bar" id="players-bar"></div>
   </header>
 
-  <div class="board-wrap">
+  <div class="board-wrap" id="board-wrap">
     <div class="board" id="board"></div>
+  </div>
+
+  <!-- Финал: ставки статус -->
+  <div class="final-panel" id="final-panel" hidden>
+    <div class="final-panel-title" id="final-panel-title">ФИНАЛ</div>
+    <div class="final-bets" id="final-bets"></div>
+    <div class="final-actions">
+      <button id="btn-show-final-q" class="btn primary" hidden>Показать вопрос</button>
+      <button id="btn-apply-final" class="btn primary" hidden>Подвести итоги</button>
+    </div>
   </div>
 
   <div class="host-bottom">
     <button id="btn-round2" class="btn">→ 2 раунд</button>
     <button id="btn-final" class="btn">→ Финал</button>
-    <span style="color:#5a7a9e;font-size:0.85rem;margin-left:12px">
+    <span style="color:#6a4040;font-size:0.85rem;margin-left:12px">
       Enter = верно · X = неверно · R = сброс · Esc = закрыть · A = ответ
     </span>
   </div>
