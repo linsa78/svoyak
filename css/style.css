@@ -253,6 +253,18 @@ header {
   box-shadow: 0 0 0 4px #f5d76e;
 }
 
+.room-code-on-q {
+  color: #8ba3c7;
+  font-size: 1rem;
+  margin-bottom: 16px;
+}
+
+.room-code-on-q strong {
+  color: #f5d76e;
+  letter-spacing: 2px;
+  font-size: 1.3rem;
+}
+
 .q-category {
   color: #8ba3c7;
   font-size: 1.1rem;
