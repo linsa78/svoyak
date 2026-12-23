@@ -1,0 +1,336 @@
+// ===== Константы =====
+const CATEGORIES = ['Категория 1', 'Категория 2', 'Категория 3', 'Категория 4', 'Категория 5', 'Категория 6'];
+const VALUES = [100, 200, 300, 400, 500];
+const MAX_PLAYERS = 3;
+
+function generateRoomCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
+
+// ===== LANDING =====
+async function createGame() {
+  const status = document.getElementById('status');
+  status.textContent = 'Создаём...';
+
+  try {
+    const room = generateRoomCode();
+    const board = {};
+    CATEGORIES.forEach((cat, ci) => {
+      VALUES.forEach((val, vi) => {
+        board[`${ci}_${vi}`] = { used: false, value: val };
+      });
+    });
+
+    await db.ref('rooms/' + room).set({
+      created: Date.now(),
+      board,
+      players: {},
+      state: {
+        phase: 'board',          // board | question
+        activeCell: null,
+        buzzedBy: null,
+        buzzLocked: false
+      }
+    });
+
+    location.href = `host.html?room=${room}`;
+  } catch (e) {
+    console.error(e);
+    status.textContent = 'Ошибка. Проверь Firebase config.';
+  }
+}
+
+async function joinGame() {
+  const code = document.getElementById('room-code').value.trim().toUpperCase();
+  const name = document.getElementById('player-name').value.trim();
+  const status = document.getElementById('status');
+
+  if (!code || !name) {
+    status.textContent = 'Введи код и имя';
+    return;
+  }
+
+  status.textContent = 'Подключаем...';
+
+  try {
+    const snap = await db.ref('rooms/' + code).once('value');
+    if (!snap.exists()) {
+      status.textContent = 'Комната не найдена';
+      return;
+    }
+
+    const data = snap.val();
+    const players = data.players || {};
+    const count = Object.keys(players).length;
+
+    if (count >= MAX_PLAYERS) {
+      status.textContent = 'Мест нет (макс. 3 игрока)';
+      return;
+    }
+
+    // проверка имени
+    for (const p of Object.values(players)) {
+      if (p.name.toLowerCase() === name.toLowerCase()) {
+        status.textContent = 'Такое имя уже занято';
+        return;
+      }
+    }
+
+    const playerId = 'p' + Date.now();
+    await db.ref(`rooms/${code}/players/${playerId}`).set({
+      name,
+      score: 0,
+      joined: Date.now()
+    });
+
+    location.href = `player.html?room=${code}&name=${encodeURIComponent(name)}&id=${playerId}`;
+  } catch (e) {
+    console.error(e);
+    status.textContent = 'Ошибка подключения';
+  }
+}
+
+// ===== HOST =====
+let hostRoom = null;
+let currentValue = 0;
+
+function startHost(room) {
+  hostRoom = room;
+  document.getElementById('room-display').textContent = room;
+
+  // Слушаем всё состояние комнаты
+  db.ref('rooms/' + room).on('value', (snap) => {
+    const data = snap.val();
+    if (!data) return;
+
+    renderPlayers(data.players || {});
+    renderBoard(data.board || {});
+    handleState(data.state || {});
+  });
+
+  // Кнопки управления
+  document.getElementById('btn-correct').onclick = () => awardPoints(1);
+  document.getElementById('btn-wrong').onclick = () => awardPoints(-1);
+  document.getElementById('btn-reset-buzz').onclick = resetBuzz;
+  document.getElementById('btn-close').onclick = closeQuestion;
+}
+
+function renderPlayers(players) {
+  const bar = document.getElementById('players-bar');
+  bar.innerHTML = '';
+
+  const list = Object.entries(players).sort((a, b) => a[1].joined - b[1].joined);
+
+  list.forEach(([id, p]) => {
+    const chip = document.createElement('div');
+    chip.className = 'player-chip';
+    chip.dataset.id = id;
+    chip.innerHTML = `<div class="name">${escapeHtml(p.name)}</div><div class="score">${p.score}</div>`;
+    bar.appendChild(chip);
+  });
+}
+
+function renderBoard(board) {
+  const el = document.getElementById('board');
+  if (el.children.length === 0) {
+    // первый раз — рисуем
+    CATEGORIES.forEach(cat => {
+      const h = document.createElement('div');
+      h.className = 'cat-header';
+      h.textContent = cat;
+      el.appendChild(h);
+    });
+
+    for (let vi = 0; vi < 5; vi++) {
+      for (let ci = 0; ci < 6; ci++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.dataset.key = `${ci}_${vi}`;
+        cell.textContent = VALUES[vi];
+        cell.onclick = () => openCell(ci, vi);
+        el.appendChild(cell);
+      }
+    }
+  }
+
+  // обновляем состояние
+  Object.entries(board).forEach(([key, cell]) => {
+    const dom = el.querySelector(`[data-key="${key}"]`);
+    if (!dom) return;
+    if (cell.used) {
+      dom.classList.add('used');
+      dom.textContent = '';
+    }
+  });
+}
+
+function handleState(state) {
+  const overlay = document.getElementById('question-overlay');
+  const buzzStatus = document.getElementById('buzz-status');
+
+  // подсветка игрока кто нажал
+  document.querySelectorAll('.player-chip').forEach(c => c.classList.remove('buzzed'));
+
+  if (state.phase === 'question') {
+    overlay.hidden = false;
+    const [ci, vi] = (state.activeCell || '0_0').split('_').map(Number);
+    document.getElementById('q-category').textContent = CATEGORIES[ci];
+    document.getElementById('q-value').textContent = VALUES[vi];
+    currentValue = VALUES[vi];
+
+    if (state.buzzedBy) {
+      const chip = document.querySelector(`.player-chip[data-id="${state.buzzedBy}"]`);
+      if (chip) {
+        chip.classList.add('buzzed');
+        const name = chip.querySelector('.name').textContent;
+        buzzStatus.textContent = `Нажал: ${name}`;
+        buzzStatus.style.color = '#f5d76e';
+      }
+    } else {
+      buzzStatus.textContent = 'Ожидаем нажатие...';
+      buzzStatus.style.color = '#2ecc71';
+    }
+  } else {
+    overlay.hidden = true;
+  }
+}
+
+async function openCell(ci, vi) {
+  const key = `${ci}_${vi}`;
+  const cellRef = db.ref(`rooms/${hostRoom}/board/${key}`);
+  const snap = await cellRef.once('value');
+  if (snap.val()?.used) return;
+
+  await db.ref(`rooms/${hostRoom}/state`).update({
+    phase: 'question',
+    activeCell: key,
+    buzzedBy: null,
+    buzzLocked: false
+  });
+}
+
+async function awardPoints(sign) {
+  const stateSnap = await db.ref(`rooms/${hostRoom}/state`).once('value');
+  const state = stateSnap.val();
+  if (!state?.buzzedBy) return;
+
+  const playerRef = db.ref(`rooms/${hostRoom}/players/${state.buzzedBy}/score`);
+  const scoreSnap = await playerRef.once('value');
+  const newScore = (scoreSnap.val() || 0) + sign * currentValue;
+  await playerRef.set(newScore);
+
+  // если верно — закрываем ячейку
+  if (sign > 0) {
+    await db.ref(`rooms/${hostRoom}/board/${state.activeCell}/used`).set(true);
+    await closeQuestion();
+  } else {
+    // неверно — сбрасываем кнопку, другие могут жать
+    await resetBuzz();
+  }
+}
+
+async function resetBuzz() {
+  await db.ref(`rooms/${hostRoom}/state`).update({
+    buzzedBy: null,
+    buzzLocked: false
+  });
+}
+
+async function closeQuestion() {
+  const stateSnap = await db.ref(`rooms/${hostRoom}/state`).once('value');
+  const state = stateSnap.val();
+  if (state?.activeCell) {
+    // можно пометить как used, если хочешь
+  }
+  await db.ref(`rooms/${hostRoom}/state`).update({
+    phase: 'board',
+    activeCell: null,
+    buzzedBy: null,
+    buzzLocked: false
+  });
+}
+
+// ===== PLAYER =====
+let playerRoom = null;
+let playerId = null;
+let playerName = null;
+
+function startPlayer(room, name) {
+  playerRoom = room;
+  playerName = name;
+
+  const params = new URLSearchParams(location.search);
+  playerId = params.get('id');
+
+  document.getElementById('my-name').textContent = name;
+  document.getElementById('room-code-display').textContent = room;
+
+  const btn = document.getElementById('buzz-btn');
+  const feedback = document.getElementById('buzz-feedback');
+
+  // слушаем свой счёт
+  db.ref(`rooms/${room}/players/${playerId}/score`).on('value', (snap) => {
+    document.getElementById('my-score').textContent = snap.val() || 0;
+  });
+
+  // слушаем состояние игры
+  db.ref(`rooms/${room}/state`).on('value', (snap) => {
+    const state = snap.val() || {};
+
+    if (state.phase !== 'question') {
+      btn.disabled = true;
+      btn.classList.remove('won', 'lost');
+      btn.textContent = 'ЖДИ...';
+      feedback.textContent = '';
+      return;
+    }
+
+    if (state.buzzLocked) {
+      btn.disabled = true;
+      if (state.buzzedBy === playerId) {
+        btn.classList.add('won');
+        btn.classList.remove('lost');
+        btn.textContent = 'ТЫ!';
+        feedback.textContent = 'Ты первый! Отвечай';
+        feedback.style.color = '#2ecc71';
+      } else {
+        btn.classList.add('lost');
+        btn.classList.remove('won');
+        btn.textContent = '—';
+        feedback.textContent = 'Кто-то уже нажал';
+        feedback.style.color = '#e74c3c';
+      }
+    } else {
+      btn.disabled = false;
+      btn.classList.remove('won', 'lost');
+      btn.textContent = 'ЖМИ!';
+      feedback.textContent = '';
+    }
+  });
+
+  btn.onclick = buzz;
+}
+
+async function buzz() {
+  const stateRef = db.ref(`rooms/${playerRoom}/state`);
+
+  // Транзакция: только первый проходит
+  await stateRef.transaction((state) => {
+    if (!state) return state;
+    if (state.phase !== 'question') return;
+    if (state.buzzLocked) return; // уже занято
+
+    state.buzzLocked = true;
+    state.buzzedBy = playerId;
+    return state;
+  });
+}
+
+function escapeHtml(str) {
+  return str.replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[m]);
+}
