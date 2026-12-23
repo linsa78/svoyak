@@ -1,16 +1,14 @@
-// Вставь сюда свой firebaseConfig из Firebase Console
-// Project settings → Your apps → SDK setup and configuration
-
+// Firebase config
 const firebaseConfig = {
-  apiKey: "ВСТАВЬ_СВОЙ_API_KEY",
-  authDomain: "твой-проект.firebaseapp.com",
-  databaseURL: "https://твой-проект-default-rtdb.firebaseio.com",
-  projectId: "твой-проект",
-  storageBucket: "твой-проект.appspot.com",
-  messagingSenderId: "000000000000",
-  appId: "1:000000000000:web:xxxxxxxx"
+  apiKey: "AIzaSyDsCgUkcBMmQUsdnQSFFVxDY0-jcWTlKak",
+  authDomain: "svoyak-caadc.firebaseapp.com",
+  databaseURL: "https://svoyak-caadc-default-rtdb.firebaseio.com",
+  projectId: "svoyak-caadc",
+  storageBucket: "svoyak-caadc.firebasestorage.app",
+  messagingSenderId: "714194546864",
+  appId: "1:714194546864:web:11219b84b5ff287e548b75",
+  measurementId: "G-P5KGZXGP3K"
 };
 
-// Инициализация
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
