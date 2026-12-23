@@ -1,7 +1,52 @@
 // ===== Константы =====
-const CATEGORIES = ['Категория 1', 'Категория 2', 'Категория 3', 'Категория 4', 'Категория 5', 'Категория 6'];
+const CATEGORIES = ['Кино', 'География', 'История', 'Наука', 'Спорт', 'Музыка'];
 const VALUES = [100, 200, 300, 400, 500];
 const MAX_PLAYERS = 3;
+
+// Тестовые вопросы (ключ = категория_цена)
+const QUESTIONS = {
+  // Кино
+  '0_0': { q: 'Кто режиссёр фильма «Титаник»?', a: 'Джеймс Кэмерон' },
+  '0_1': { q: 'Как зовут главного героя «Матрицы»?', a: 'Нео' },
+  '0_2': { q: 'В каком фильме звучит фраза «Я — твой отец»?', a: 'Звёздные войны' },
+  '0_3': { q: 'Кто сыграл Джокера в «Тёмном рыцаре»?', a: 'Хит Леджер' },
+  '0_4': { q: 'Какой фильм получил 11 «Оскаров» в 1998?', a: 'Титаник' },
+
+  // География
+  '1_0': { q: 'Столица Франции?', a: 'Париж' },
+  '1_1': { q: 'Самая длинная река в мире?', a: 'Нил (или Амазонка)' },
+  '1_2': { q: 'Какая страна самая большая по площади?', a: 'Россия' },
+  '1_3': { q: 'На каком материке находится Египет?', a: 'Африка' },
+  '1_4': { q: 'Самая высокая гора в мире?', a: 'Эверест' },
+
+  // История
+  '2_0': { q: 'В каком году началась Вторая мировая война?', a: '1939' },
+  '2_1': { q: 'Кто был первым президентом США?', a: 'Джордж Вашингтон' },
+  '2_2': { q: 'В каком году человек впервые высадился на Луну?', a: '1969' },
+  '2_3': { q: 'Как звали жену Наполеона?', a: 'Жозефина' },
+  '2_4': { q: 'Кто открыл Америку в 1492 году?', a: 'Христофор Колумб' },
+
+  // Наука
+  '3_0': { q: 'Химический символ воды?', a: 'H₂O' },
+  '3_1': { q: 'Сколько планет в Солнечной системе?', a: '8' },
+  '3_2': { q: 'Кто сформулировал теорию относительности?', a: 'Эйнштейн' },
+  '3_3': { q: 'Какой газ мы вдыхаем?', a: 'Кислород' },
+  '3_4': { q: 'Скорость света примерно (км/с)?', a: '300 000' },
+
+  // Спорт
+  '4_0': { q: 'Сколько игроков в футбольной команде на поле?', a: '11' },
+  '4_1': { q: 'В каком виде спорта используют шайбу?', a: 'Хоккей' },
+  '4_2': { q: 'Сколько очков даёт трёхочковый бросок в баскетболе?', a: '3' },
+  '4_3': { q: 'Где проходили Олимпийские игры 2014?', a: 'Сочи' },
+  '4_4': { q: 'Кто выиграл чемпионат мира по футболу 2018?', a: 'Франция' },
+
+  // Музыка
+  '5_0': { q: 'Кто написал «Лунную сонату»?', a: 'Бетховен' },
+  '5_1': { q: 'Как называется группа The Beatles на русском?', a: 'Битлз' },
+  '5_2': { q: 'Кто исполнил песню «Thriller»?', a: 'Майкл Джексон' },
+  '5_3': { q: 'Сколько струн у обычной гитары?', a: '6' },
+  '5_4': { q: 'Кто написал оперу «Кармен»?', a: 'Бизе' }
+};
 
 function generateRoomCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -125,7 +170,7 @@ async function joinGame() {
 // ===== HOST =====
 let hostRoom = null;
 let currentValue = 0;
-let forceClosed = false; // чтобы окно не открывалось обратно
+let forceClosed = false;
 
 function startHost(room) {
   hostRoom = room;
@@ -215,12 +260,21 @@ function handleState(state) {
 
   if (state.phase === 'question' && !forceClosed) {
     overlay.hidden = false;
-    const [ci, vi] = (state.activeCell || '0_0').split('_').map(Number);
+    const key = state.activeCell || '0_0';
+    const [ci, vi] = key.split('_').map(Number);
+
     const catEl = document.getElementById('q-category');
     const valEl = document.getElementById('q-value');
+    const textEl = document.getElementById('q-text');
+    const ansEl = document.getElementById('q-answer');
+
     if (catEl) catEl.textContent = CATEGORIES[ci] || '';
     if (valEl) valEl.textContent = VALUES[vi] || '';
     currentValue = VALUES[vi] || 0;
+
+    const qa = QUESTIONS[key] || { q: 'Вопрос не найден', a: '—' };
+    if (textEl) textEl.textContent = qa.q;
+    if (ansEl) ansEl.textContent = 'Ответ: ' + qa.a;
 
     if (state.buzzedBy) {
       const chip = document.querySelector(`.player-chip[data-id="${state.buzzedBy}"]`);
@@ -240,7 +294,6 @@ function handleState(state) {
     }
   } else {
     overlay.hidden = true;
-    // Если в базе уже board — сбрасываем флаг
     if (state.phase !== 'question') {
       forceClosed = false;
     }
@@ -249,7 +302,7 @@ function handleState(state) {
 
 async function openCell(ci, vi) {
   if (!hostRoom) return;
-  forceClosed = false; // разрешаем снова открывать
+  forceClosed = false;
 
   const key = `${ci}_${vi}`;
   try {
@@ -306,24 +359,20 @@ async function resetBuzz() {
 function closeQuestion() {
   forceClosed = true;
 
-  // Сразу прячем
   const overlay = document.getElementById('question-overlay');
   if (overlay) overlay.hidden = true;
 
   if (!hostRoom) return;
 
-  // Пишем в Firebase
   db.ref(`rooms/${hostRoom}/state`).update({
     phase: 'board',
     activeCell: null,
     buzzedBy: null,
     buzzLocked: false
   }).then(() => {
-    // Успешно записали — можно сбросить флаг
     forceClosed = false;
   }).catch(e => {
     console.error('closeQuestion firebase error:', e);
-    // Даже при ошибке оставляем закрытым
   });
 }
 
