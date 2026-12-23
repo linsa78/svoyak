@@ -14,8 +14,14 @@ function generateRoomCode() {
 async function createGame() {
   const status = document.getElementById('status');
   status.textContent = 'Создаём...';
+  status.style.color = '#f5d76e';
 
   try {
+    // Проверка, что Firebase вообще инициализирован
+    if (typeof db === 'undefined' || !db) {
+      throw new Error('Firebase не загрузился. Обнови страницу.');
+    }
+
     const room = generateRoomCode();
     const board = {};
     CATEGORIES.forEach((cat, ci) => {
@@ -24,22 +30,30 @@ async function createGame() {
       });
     });
 
-    await db.ref('rooms/' + room).set({
+    // Таймаут 12 секунд — если дольше, значит проблема с подключением
+    const timeout = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('Таймаут. Firebase не отвечает.')), 12000)
+    );
+
+    const write = db.ref('rooms/' + room).set({
       created: Date.now(),
       board,
       players: {},
       state: {
-        phase: 'board',          // board | question
+        phase: 'board',
         activeCell: null,
         buzzedBy: null,
         buzzLocked: false
       }
     });
 
+    await Promise.race([write, timeout]);
+
     location.href = `host.html?room=${room}`;
   } catch (e) {
-    console.error(e);
-    status.textContent = 'Ошибка. Проверь Firebase config.';
+    console.error('Create game error:', e);
+    status.style.color = '#e74c3c';
+    status.textContent = 'Ошибка: ' + (e.message || 'неизвестная');
   }
 }
 
@@ -50,15 +64,30 @@ async function joinGame() {
 
   if (!code || !name) {
     status.textContent = 'Введи код и имя';
+    status.style.color = '#e74c3c';
     return;
   }
 
   status.textContent = 'Подключаем...';
+  status.style.color = '#f5d76e';
 
   try {
-    const snap = await db.ref('rooms/' + code).once('value');
+    if (typeof db === 'undefined' || !db) {
+      throw new Error('Firebase не загрузился');
+    }
+
+    const timeout = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('Таймаут подключения')), 10000)
+    );
+
+    const snap = await Promise.race([
+      db.ref('rooms/' + code).once('value'),
+      timeout
+    ]);
+
     if (!snap.exists()) {
       status.textContent = 'Комната не найдена';
+      status.style.color = '#e74c3c';
       return;
     }
 
@@ -68,13 +97,14 @@ async function joinGame() {
 
     if (count >= MAX_PLAYERS) {
       status.textContent = 'Мест нет (макс. 3 игрока)';
+      status.style.color = '#e74c3c';
       return;
     }
 
-    // проверка имени
     for (const p of Object.values(players)) {
       if (p.name.toLowerCase() === name.toLowerCase()) {
         status.textContent = 'Такое имя уже занято';
+        status.style.color = '#e74c3c';
         return;
       }
     }
@@ -89,7 +119,8 @@ async function joinGame() {
     location.href = `player.html?room=${code}&name=${encodeURIComponent(name)}&id=${playerId}`;
   } catch (e) {
     console.error(e);
-    status.textContent = 'Ошибка подключения';
+    status.style.color = '#e74c3c';
+    status.textContent = 'Ошибка: ' + (e.message || 'подключения');
   }
 }
 
@@ -101,7 +132,6 @@ function startHost(room) {
   hostRoom = room;
   document.getElementById('room-display').textContent = room;
 
-  // Слушаем всё состояние комнаты
   db.ref('rooms/' + room).on('value', (snap) => {
     const data = snap.val();
     if (!data) return;
@@ -111,7 +141,6 @@ function startHost(room) {
     handleState(data.state || {});
   });
 
-  // Кнопки управления
   document.getElementById('btn-correct').onclick = () => awardPoints(1);
   document.getElementById('btn-wrong').onclick = () => awardPoints(-1);
   document.getElementById('btn-reset-buzz').onclick = resetBuzz;
@@ -136,7 +165,6 @@ function renderPlayers(players) {
 function renderBoard(board) {
   const el = document.getElementById('board');
   if (el.children.length === 0) {
-    // первый раз — рисуем
     CATEGORIES.forEach(cat => {
       const h = document.createElement('div');
       h.className = 'cat-header';
@@ -156,7 +184,6 @@ function renderBoard(board) {
     }
   }
 
-  // обновляем состояние
   Object.entries(board).forEach(([key, cell]) => {
     const dom = el.querySelector(`[data-key="${key}"]`);
     if (!dom) return;
@@ -171,7 +198,6 @@ function handleState(state) {
   const overlay = document.getElementById('question-overlay');
   const buzzStatus = document.getElementById('buzz-status');
 
-  // подсветка игрока кто нажал
   document.querySelectorAll('.player-chip').forEach(c => c.classList.remove('buzzed'));
 
   if (state.phase === 'question') {
@@ -222,12 +248,10 @@ async function awardPoints(sign) {
   const newScore = (scoreSnap.val() || 0) + sign * currentValue;
   await playerRef.set(newScore);
 
-  // если верно — закрываем ячейку
   if (sign > 0) {
     await db.ref(`rooms/${hostRoom}/board/${state.activeCell}/used`).set(true);
     await closeQuestion();
   } else {
-    // неверно — сбрасываем кнопку, другие могут жать
     await resetBuzz();
   }
 }
@@ -240,11 +264,6 @@ async function resetBuzz() {
 }
 
 async function closeQuestion() {
-  const stateSnap = await db.ref(`rooms/${hostRoom}/state`).once('value');
-  const state = stateSnap.val();
-  if (state?.activeCell) {
-    // можно пометить как used, если хочешь
-  }
   await db.ref(`rooms/${hostRoom}/state`).update({
     phase: 'board',
     activeCell: null,
@@ -271,12 +290,10 @@ function startPlayer(room, name) {
   const btn = document.getElementById('buzz-btn');
   const feedback = document.getElementById('buzz-feedback');
 
-  // слушаем свой счёт
   db.ref(`rooms/${room}/players/${playerId}/score`).on('value', (snap) => {
     document.getElementById('my-score').textContent = snap.val() || 0;
   });
 
-  // слушаем состояние игры
   db.ref(`rooms/${room}/state`).on('value', (snap) => {
     const state = snap.val() || {};
 
@@ -317,11 +334,10 @@ function startPlayer(room, name) {
 async function buzz() {
   const stateRef = db.ref(`rooms/${playerRoom}/state`);
 
-  // Транзакция: только первый проходит
   await stateRef.transaction((state) => {
     if (!state) return state;
     if (state.phase !== 'question') return;
-    if (state.buzzLocked) return; // уже занято
+    if (state.buzzLocked) return;
 
     state.buzzLocked = true;
     state.buzzedBy = playerId;
@@ -331,6 +347,6 @@ async function buzz() {
 
 function escapeHtml(str) {
   return str.replace(/[&<>"']/g, m => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;'
   })[m]);
 }
