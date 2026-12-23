@@ -568,3 +568,13 @@ header {
   color: #2ecc71;
   margin-bottom: 10px;
 }
+
+
+/* Кнопка приватного пульта поверх финального вопроса */
+#btn-final-controller:not([hidden]) {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 120;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+}
