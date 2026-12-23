@@ -398,39 +398,11 @@ function renderFinalHost(state, players) {
     });
     if (btnShow) btnShow.hidden = !allBet;
   } else if (state.phase === 'final_question') {
+    // Оценивание ответов доступно только на отдельной приватной странице-пульте.
     if (wrap) wrap.style.display = 'none';
-    if (panel) panel.hidden = false;
-    if (title) title.textContent = 'ФИНАЛ — отвечают вслух';
+    if (panel) panel.hidden = true;
     if (btnShow) btnShow.hidden = true;
-
-    const entries = Object.entries(players).sort((a, b) => a[1].joined - b[1].joined);
-    betsEl.innerHTML = '';
-    entries.forEach(([id, p]) => {
-      const row = document.createElement('div');
-      row.className = 'final-bet-row';
-      const bet = p.finalBet || 0;
-      const result = p.finalResult; // null | 'ok' | 'fail'
-      row.innerHTML = `
-        <span class="fb-name">${escapeHtml(p.name)}</span>
-        <span class="fb-score">ставка: ${bet}</span>
-        <span class="fb-actions" data-id="${id}">
-          ${result === 'ok' ? '<span class="fb-ok">✓ Верно</span>' :
-            result === 'fail' ? '<span class="fb-fail">✗ Неверно</span>' :
-            `<button class="btn success btn-sm" data-act="ok">Верно</button>
-             <button class="btn danger btn-sm" data-act="fail">Неверно</button>`}
-        </span>
-      `;
-      betsEl.appendChild(row);
-    });
-
-    betsEl.querySelectorAll('[data-act]').forEach(btn => {
-      btn.onclick = () => {
-        const id = btn.closest('[data-id]').dataset.id;
-        const act = btn.dataset.act;
-        setFinalResult(id, act);
-      };
-    });
-
+    if (overlay) overlay.hidden = false;
     handleState(state);
   } else if (state.phase === 'final_done') {
     if (wrap) wrap.style.display = 'none';
