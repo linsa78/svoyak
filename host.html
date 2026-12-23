@@ -5,41 +5,41 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ведущий — Своя игра</title>
   <link rel="stylesheet" href="css/style.css" />
-  <style>
-    .question-overlay[hidden],
-    .question-overlay.closed {
-      display: none !important;
-    }
-  </style>
 </head>
 <body class="host">
   <header>
     <div class="room-info">
       Комната: <strong id="room-display">----</strong>
     </div>
+    <div class="round-info" id="round-display">1 раунд</div>
     <div class="players-bar" id="players-bar"></div>
   </header>
 
-  <main>
+  <div class="board-wrap">
     <div class="board" id="board"></div>
+  </div>
 
-    <div class="question-overlay" id="question-overlay" hidden>
-      <div class="question-card">
-        <div class="room-code-on-q">Код комнаты: <strong id="room-display-q">----</strong></div>
-        <div class="q-category" id="q-category"></div>
-        <div class="q-value" id="q-value"></div>
-        <div class="q-text" id="q-text">Вопрос</div>
-        <div class="q-answer" id="q-answer"></div>
-        <div class="buzz-status" id="buzz-status">Ожидаем нажатие...</div>
-        <div class="host-controls">
-          <button id="btn-correct" class="btn success">Верно (+)</button>
-          <button id="btn-wrong" class="btn danger">Неверно (−)</button>
-          <button id="btn-reset-buzz" class="btn">Сбросить кнопку</button>
-          <button id="btn-close" class="btn" type="button">Закрыть</button>
-        </div>
+  <div class="host-bottom">
+    <button id="btn-round2" class="btn">→ 2 раунд</button>
+    <button id="btn-final" class="btn">→ Финал</button>
+  </div>
+
+  <div class="question-overlay" id="question-overlay" hidden>
+    <div class="question-card">
+      <div class="room-code-on-q">Код: <strong id="room-display-q">----</strong></div>
+      <div class="q-category" id="q-category"></div>
+      <div class="q-value" id="q-value"></div>
+      <div class="q-text" id="q-text">Вопрос</div>
+      <div class="q-answer" id="q-answer"></div>
+      <div class="buzz-status" id="buzz-status">Ожидаем нажатие...</div>
+      <div class="host-controls">
+        <button id="btn-correct" class="btn success">Верно (+)</button>
+        <button id="btn-wrong" class="btn danger">Неверно (−)</button>
+        <button id="btn-reset-buzz" class="btn">Сбросить</button>
+        <button id="btn-close" class="btn" type="button">Закрыть</button>
       </div>
     </div>
-  </main>
+  </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
@@ -54,14 +54,11 @@
       document.getElementById('room-display').textContent = room;
       document.getElementById('room-display-q').textContent = room;
 
-      // Жёсткое закрытие — не зависит от Firebase
       document.getElementById('btn-close').onclick = function (e) {
         e.preventDefault();
         e.stopPropagation();
         const ov = document.getElementById('question-overlay');
         ov.hidden = true;
-        ov.classList.add('closed');
-        ov.style.display = 'none';
         if (typeof closeQuestion === 'function') closeQuestion();
       };
 
