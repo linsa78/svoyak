@@ -1,11 +1,8 @@
-// ===== Константы =====
 const CATEGORIES = [
   'Категория 1',
   'Категория 2',
   'Категория 3',
-  'Категория 4',
-  'Категория 5',
-  'Категория 6'
+  'Категория 4'
 ];
 
 const ROUND_VALUES = {
@@ -35,17 +32,7 @@ const QUESTIONS = {
   '3_1': { q: 'Сколько планет в Солнечной системе?', a: '8' },
   '3_2': { q: 'Автор теории относительности?', a: 'Эйнштейн' },
   '3_3': { q: 'Какой газ мы вдыхаем?', a: 'Кислород' },
-  '3_4': { q: 'Скорость света (км/с)?', a: '300 000' },
-  '4_0': { q: 'Игроков в футболе на поле?', a: '11' },
-  '4_1': { q: 'Спорт с шайбой?', a: 'Хоккей' },
-  '4_2': { q: 'Трёхочковый в баскетболе?', a: '3' },
-  '4_3': { q: 'Олимпиада 2014?', a: 'Сочи' },
-  '4_4': { q: 'Чемпион мира по футболу 2018?', a: 'Франция' },
-  '5_0': { q: 'Автор «Лунной сонаты»?', a: 'Бетховен' },
-  '5_1': { q: 'The Beatles по-русски?', a: 'Битлз' },
-  '5_2': { q: 'Кто спел Thriller?', a: 'Майкл Джексон' },
-  '5_3': { q: 'Струн у гитары?', a: '6' },
-  '5_4': { q: 'Автор оперы «Кармен»?', a: 'Бизе' }
+  '3_4': { q: 'Скорость света (км/с)?', a: '300 000' }
 };
 
 function generateRoomCode() {
@@ -147,7 +134,6 @@ let forceClosed = false;
 function startHost(room) {
   hostRoom = room;
   forceClosed = false;
-
   const rd = document.getElementById('room-display');
   if (rd) rd.textContent = room;
 
@@ -247,23 +233,13 @@ function handleState(state) {
     const key = state.activeCell || '0_0';
     const [ci, vi] = key.split('_').map(Number);
     const values = getValues(state.round || 1);
-
-    const catEl = document.getElementById('q-category');
-    const valEl = document.getElementById('q-value');
-    const textEl = document.getElementById('q-text');
-    const ansEl = document.getElementById('q-answer');
-
-    if (catEl) catEl.textContent = CATEGORIES[ci] || '';
-    if (valEl) valEl.textContent = values[vi] || '';
     currentValue = values[vi] || 0;
 
-    const qa = QUESTIONS[key] || { q: 'Вопрос (добавь свой позже)', a: '—' };
+    const textEl = document.getElementById('q-text');
+    const ansEl = document.getElementById('q-answer');
+    const qa = QUESTIONS[key] || { q: 'Вопрос', a: '—' };
     if (textEl) textEl.textContent = qa.q;
-    if (ansEl) {
-      ansEl.textContent = 'Ответ: ' + qa.a;
-      // Ответ скрыт — показать только клавишей A
-      // не трогаем hidden если ведущий уже открыл
-    }
+    if (ansEl) ansEl.textContent = 'Ответ: ' + qa.a;
 
     if (state.buzzedBy) {
       const chip = document.querySelector(`.player-chip[data-id="${state.buzzedBy}"]`);
@@ -271,17 +247,15 @@ function handleState(state) {
         chip.classList.add('buzzed');
         const name = chip.querySelector('.name')?.textContent || '?';
         if (buzzStatus) {
-          buzzStatus.textContent = 'Нажал: ' + name;
+          buzzStatus.textContent = name;
           buzzStatus.style.color = '#f5d76e';
         }
       }
     } else if (buzzStatus) {
-      buzzStatus.textContent = 'Ожидаем нажатие...';
-      buzzStatus.style.color = '#2ecc71';
+      buzzStatus.textContent = '';
     }
   } else {
     overlay.hidden = true;
-    // При закрытии снова прячем ответ
     const ansEl = document.getElementById('q-answer');
     if (ansEl) ansEl.hidden = true;
   }
@@ -314,12 +288,10 @@ async function awardPoints(sign) {
   try {
     const state = (await db.ref(`rooms/${hostRoom}/state`).once('value')).val();
     if (!state?.buzzedBy) return;
-
     const playerId = state.buzzedBy;
     const playerRef = db.ref(`rooms/${hostRoom}/players/${playerId}/score`);
     const score = (await playerRef.once('value')).val() || 0;
     await playerRef.set(score + sign * currentValue);
-
     if (sign > 0) {
       await db.ref(`rooms/${hostRoom}/board/${state.activeCell}/used`).set(true);
       closeQuestion();
@@ -355,7 +327,6 @@ function closeQuestion() {
   if (overlay) overlay.hidden = true;
   const ansEl = document.getElementById('q-answer');
   if (ansEl) ansEl.hidden = true;
-
   if (!hostRoom) return;
   db.ref(`rooms/${hostRoom}/state`).update({
     phase: 'board',
@@ -363,14 +334,12 @@ function closeQuestion() {
     buzzedBy: null,
     buzzLocked: false,
     lockedPlayers: []
-  }).then(() => {
-    forceClosed = false;
-  }).catch(e => console.error('closeQuestion', e));
+  }).then(() => { forceClosed = false; }).catch(e => console.error(e));
 }
 
 async function goToRound(round) {
   if (!hostRoom) return;
-  if (!confirm('Перейти ко 2 раунду? Поле обновится.')) return;
+  if (!confirm('Перейти ко 2 раунду?')) return;
   const values = getValues(round);
   const board = {};
   CATEGORIES.forEach((_, ci) => {
@@ -402,7 +371,7 @@ async function goToFinal() {
     buzzLocked: false,
     lockedPlayers: []
   });
-  alert('Финал: скоро добавим ставки.');
+  alert('Финал скоро.');
 }
 
 let playerRoom = null;
@@ -424,7 +393,6 @@ function startPlayer(room, name) {
   db.ref(`rooms/${room}/state`).on('value', snap => {
     const state = snap.val() || {};
     const locked = state.lockedPlayers || [];
-
     if (state.phase !== 'question') {
       btn.disabled = true;
       btn.classList.remove('won', 'lost');
@@ -432,7 +400,6 @@ function startPlayer(room, name) {
       feedback.textContent = '';
       return;
     }
-
     if (locked.includes(playerId)) {
       btn.disabled = true;
       btn.classList.add('lost');
@@ -442,7 +409,6 @@ function startPlayer(room, name) {
       feedback.style.color = '#e74c3c';
       return;
     }
-
     if (state.buzzLocked) {
       btn.disabled = true;
       if (state.buzzedBy === playerId) {
@@ -465,7 +431,6 @@ function startPlayer(room, name) {
       feedback.textContent = '';
     }
   });
-
   btn.onclick = buzz;
 }
 
@@ -474,8 +439,7 @@ async function buzz() {
     if (!state) return state;
     if (state.phase !== 'question') return;
     if (state.buzzLocked) return;
-    const locked = state.lockedPlayers || [];
-    if (locked.includes(playerId)) return;
+    if ((state.lockedPlayers || []).includes(playerId)) return;
     state.buzzLocked = true;
     state.buzzedBy = playerId;
     return state;
