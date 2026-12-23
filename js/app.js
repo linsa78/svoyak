@@ -220,6 +220,15 @@ function startHost(room) {
 
   const btnShowQ = document.getElementById('btn-show-final-q');
   if (btnShowQ) btnShowQ.onclick = () => showFinalQuestion();
+
+  const btnController = document.getElementById('btn-final-controller');
+  if (btnController) btnController.onclick = () => {
+    const url = new URL('controller.html', location.href);
+    url.searchParams.set('room', hostRoom);
+    const popup = window.open(url.href, 'svoyakFinalController', 'width=520,height=640,resizable=yes,scrollbars=yes');
+    if (!popup) alert('Разреши всплывающие окна для этого сайта и нажми кнопку ещё раз.');
+    else popup.focus();
+  };
 }
 
 function renderPlayers(players) {
@@ -333,7 +342,10 @@ function handleState(state) {
     const textEl = document.getElementById('q-text');
     const ansEl = document.getElementById('q-answer');
     if (textEl) textEl.textContent = qa.q;
-    if (ansEl) ansEl.textContent = 'Ответ: ' + qa.a;
+    if (ansEl) {
+      ansEl.textContent = 'Ответ: ' + qa.a;
+      ansEl.hidden = true;
+    }
     if (buzzStatus) buzzStatus.textContent = 'Отвечают вслух';
   } else {
     overlay.hidden = true;
@@ -354,7 +366,10 @@ function renderFinalHost(state, players) {
   const title = document.getElementById('final-panel-title');
   const betsEl = document.getElementById('final-bets');
   const btnShow = document.getElementById('btn-show-final-q');
+  const btnController = document.getElementById('btn-final-controller');
   const overlay = document.getElementById('question-overlay');
+
+  if (btnController) btnController.hidden = state.phase !== 'final_question';
 
   if (state.phase === 'final_pick') {
     // Выбор категории
