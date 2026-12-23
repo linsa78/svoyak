@@ -11,6 +11,7 @@ body {
   min-height: 100vh;
 }
 
+/* ===== LANDING ===== */
 .landing {
   display: flex;
   align-items: center;
@@ -51,8 +52,8 @@ body {
   color: #fff;
   border: none;
   border-radius: 10px;
-  padding: 16px 24px;
-  font-size: 1.1rem;
+  padding: 14px 20px;
+  font-size: 1rem;
   cursor: pointer;
   transition: 0.15s;
 }
@@ -78,6 +79,11 @@ body {
 
 .btn.danger {
   background: #e74c3c;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .divider {
@@ -112,6 +118,7 @@ input:focus {
   min-height: 24px;
 }
 
+/* ===== HOST ===== */
 .host {
   display: flex;
   flex-direction: column;
@@ -123,9 +130,11 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 24px;
+  padding: 10px 20px;
   background: #0d1f36;
   border-bottom: 2px solid #1e3a5f;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .room-info {
@@ -139,26 +148,33 @@ header {
   font-size: 1.3rem;
 }
 
+.round-info {
+  color: #f5d76e;
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
 .players-bar {
   display: flex;
-  gap: 20px;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .player-chip {
   background: #1e3a5f;
-  padding: 8px 16px;
+  padding: 6px 14px;
   border-radius: 8px;
-  min-width: 120px;
+  min-width: 100px;
   text-align: center;
 }
 
 .player-chip .name {
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 0.95rem;
 }
 
 .player-chip .score {
-  font-size: 1.4rem;
+  font-size: 1.3rem;
   color: #f5d76e;
   margin-top: 2px;
 }
@@ -172,79 +188,101 @@ header {
   color: #0a1628;
 }
 
-.board {
+/* Классическое поле: категории слева, цены справа */
+.board-wrap {
   flex: 1;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  grid-template-rows: auto repeat(5, 1fr);
-  gap: 6px;
-  padding: 16px;
-  max-width: 1400px;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  max-width: 1100px;
   margin: 0 auto;
   width: 100%;
+  overflow: auto;
 }
 
-.cat-header {
-  background: #0d3b66;
+.board {
+  display: grid;
+  grid-template-columns: 200px repeat(5, 1fr);
+  gap: 4px;
+  flex: 1;
+}
+
+.cat-label {
+  background: #0a3d7a;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
   font-weight: 700;
-  font-size: clamp(0.75rem, 1.5vw, 1.1rem);
-  padding: 12px 6px;
-  border-radius: 6px;
-  color: #f5d76e;
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  font-size: clamp(0.7rem, 1.4vw, 1rem);
+  padding: 8px 6px;
+  border-radius: 4px;
+  color: #fff;
+  line-height: 1.2;
 }
 
 .cell {
-  background: #0d3b66;
+  background: #0d47a1;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(1.4rem, 3vw, 2.4rem);
+  font-size: clamp(1.3rem, 2.8vw, 2.2rem);
   font-weight: 700;
-  color: #f5d76e;
-  border-radius: 6px;
+  color: #ffd54f;
+  border-radius: 4px;
   cursor: pointer;
   transition: 0.12s;
   user-select: none;
+  min-height: 56px;
 }
 
 .cell:hover:not(.used) {
-  background: #145a9e;
-  transform: scale(1.03);
+  background: #1565c0;
+  transform: scale(1.04);
 }
 
 .cell.used {
   background: #0a2440;
-  color: #3a5a7a;
+  color: transparent;
   cursor: default;
 }
 
-/* ГЛАВНЫЙ ФИКС: оверлей скрывается через hidden */
+.cell.active {
+  background: #ffd54f !important;
+  color: #0a1628 !important;
+}
+
+.host-bottom {
+  padding: 10px 20px;
+  background: #0d1f36;
+  border-top: 2px solid #1e3a5f;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Question overlay */
 .question-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(5, 15, 30, 0.92);
+  background: rgba(5, 15, 30, 0.94);
   align-items: center;
   justify-content: center;
   z-index: 100;
-  display: none; /* по умолчанию скрыт */
+  display: none;
 }
 
 .question-overlay:not([hidden]) {
-  display: flex; /* показываем только когда нет hidden */
+  display: flex;
 }
 
 .question-card {
   background: #0d3b66;
   border-radius: 16px;
-  padding: 40px;
-  max-width: 700px;
-  width: 90%;
+  padding: 36px;
+  max-width: 720px;
+  width: 92%;
   text-align: center;
   box-shadow: 0 0 0 4px #f5d76e;
 }
@@ -252,57 +290,81 @@ header {
 .room-code-on-q {
   color: #8ba3c7;
   font-size: 1rem;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .room-code-on-q strong {
   color: #f5d76e;
   letter-spacing: 2px;
-  font-size: 1.3rem;
+  font-size: 1.25rem;
 }
 
 .q-category {
   color: #8ba3c7;
-  font-size: 1.1rem;
+  font-size: 1rem;
   text-transform: uppercase;
   letter-spacing: 2px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .q-value {
-  font-size: 2.5rem;
+  font-size: 2.4rem;
   color: #f5d76e;
   font-weight: 700;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .q-text {
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   line-height: 1.4;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .q-answer {
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   color: #8ba3c7;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
   font-style: italic;
 }
 
 .buzz-status {
-  font-size: 1.4rem;
-  min-height: 40px;
-  margin-bottom: 24px;
+  font-size: 1.3rem;
+  min-height: 36px;
+  margin-bottom: 20px;
   color: #2ecc71;
 }
 
 .host-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
   justify-content: center;
 }
 
+/* Final round */
+.final-panel {
+  max-width: 600px;
+  margin: 40px auto;
+  text-align: center;
+  padding: 24px;
+}
+
+.final-panel h2 {
+  color: #f5d76e;
+  margin-bottom: 16px;
+}
+
+.wager-list {
+  margin: 20px 0;
+  text-align: left;
+}
+
+.wager-list div {
+  padding: 8px 0;
+  border-bottom: 1px solid #1e3a5f;
+}
+
+/* ===== PLAYER ===== */
 .player {
   display: flex;
   align-items: center;
@@ -319,33 +381,33 @@ header {
 }
 
 .player-header {
-  margin-bottom: 40px;
+  margin-bottom: 32px;
 }
 
 #my-name {
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   font-weight: 600;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 #my-score {
-  font-size: 3rem;
+  font-size: 2.8rem;
   color: #f5d76e;
   font-weight: 700;
 }
 
 .buzz-area {
-  margin-bottom: 40px;
+  margin-bottom: 32px;
 }
 
 .buzz-button {
-  width: 220px;
-  height: 220px;
+  width: 200px;
+  height: 200px;
   border-radius: 50%;
   border: none;
   background: #c0392b;
   color: #fff;
-  font-size: 2.2rem;
+  font-size: 2rem;
   font-weight: 800;
   letter-spacing: 2px;
   cursor: pointer;
@@ -377,12 +439,24 @@ header {
 }
 
 .buzz-feedback {
-  margin-top: 24px;
-  font-size: 1.3rem;
-  min-height: 32px;
+  margin-top: 20px;
+  font-size: 1.2rem;
+  min-height: 28px;
 }
 
 .room-hint {
   color: #5a7a9e;
   font-size: 0.95rem;
+}
+
+.wager-box {
+  margin-top: 24px;
+  padding: 20px;
+  background: #13284a;
+  border-radius: 12px;
+}
+
+.wager-box input {
+  width: 100%;
+  margin: 12px 0;
 }
