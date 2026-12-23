@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Пульт ведущего — Своя игра</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body.controller { min-height:100vh; padding:24px; background:radial-gradient(ellipse at center,#2d1515 0%,#1a0a0a 70%); }
+    .controller-wrap { width:100%; max-width:760px; margin:0 auto; }
+    .controller-head { text-align:center; margin-bottom:22px; }
+    .controller-head h1 { color:#f5d76e; margin-bottom:8px; }
+    .controller-status { color:#c08080; margin:12px 0 20px; text-align:center; }
+    .controller-answer { color:#f5d76e; text-align:center; margin:12px 0 24px; font-size:1.1rem; }
+    .controller-row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:#2a1515; border:1px solid #5a2a2a; border-radius:10px; padding:16px; margin:10px 0; }
+    .controller-name { font-size:1.15rem; font-weight:700; }
+    .controller-meta { color:#c08080; font-size:.95rem; margin-top:4px; }
+    .controller-actions { display:flex; gap:8px; }
+    .controller-actions .btn { min-width:105px; }
+    .controller-done { color:#2ecc71; font-weight:700; }
+    .controller-wrong { color:#e74c3c; font-weight:700; }
+    @media(max-width:520px) { body.controller { padding:14px; } .controller-row { align-items:flex-start; } .controller-actions { width:100%; } .controller-actions .btn { flex:1; } }
+  </style>
+</head>
+<body class="controller">
+  <main class="controller-wrap">
+    <div class="controller-head">
+      <h1>ПУЛЬТ ВЕДУЩЕГО</h1>
+      <div class="room-info">Комната: <strong id="controller-room">----</strong></div>
+    </div>
+    <div id="controller-status" class="controller-status">Подключаемся к игре…</div>
+    <div id="controller-question" class="controller-answer"></div>
+    <div id="controller-players"></div>
+  </main>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/controller.js"></script>
+</body>
+</html>
