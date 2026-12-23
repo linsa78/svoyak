@@ -13,11 +13,25 @@
       <div id="my-score">0</div>
     </div>
 
-    <div class="buzz-area">
-      <button id="buzz-btn" class="buzz-button" disabled>
-        ЖМИ!
-      </button>
+    <!-- Обычная кнопка -->
+    <div class="buzz-area" id="buzz-area">
+      <button id="buzz-btn" class="buzz-button" disabled>ЖМИ!</button>
       <div id="buzz-feedback" class="buzz-feedback"></div>
+    </div>
+
+    <!-- Финал: ставка -->
+    <div class="final-bet-area" id="final-bet-area" hidden>
+      <div class="final-title">ФИНАЛ</div>
+      <div class="final-hint" id="final-hint">Жди выбор категории...</div>
+      <div id="bet-form" hidden>
+        <label>Твоя ставка (от 0 до <span id="max-bet">0</span>)</label>
+        <input type="number" id="bet-input" min="0" value="0" />
+        <button id="bet-submit" class="btn primary">Поставить</button>
+      </div>
+      <div id="bet-done" hidden>
+        <div class="bet-ok">Ставка принята: <strong id="my-bet-display">0</strong></div>
+        <div class="final-hint">Жди вопрос и отвечай вслух!</div>
+      </div>
     </div>
 
     <div class="room-hint">Комната: <span id="room-code-display"></span></div>
