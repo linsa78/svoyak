@@ -17,7 +17,6 @@ async function createGame() {
   status.style.color = '#f5d76e';
 
   try {
-    // Проверка, что Firebase вообще инициализирован
     if (typeof db === 'undefined' || !db) {
       throw new Error('Firebase не загрузился. Обнови страницу.');
     }
@@ -30,7 +29,6 @@ async function createGame() {
       });
     });
 
-    // Таймаут 12 секунд — если дольше, значит проблема с подключением
     const timeout = new Promise((_, reject) =>
       setTimeout(() => reject(new Error('Таймаут. Firebase не отвечает.')), 12000)
     );
@@ -130,7 +128,12 @@ let currentValue = 0;
 
 function startHost(room) {
   hostRoom = room;
-  document.getElementById('room-display').textContent = room;
+
+  // Показываем код комнаты в двух местах
+  const el1 = document.getElementById('room-display');
+  const el2 = document.getElementById('room-display-q');
+  if (el1) el1.textContent = room;
+  if (el2) el2.textContent = room;
 
   db.ref('rooms/' + room).on('value', (snap) => {
     const data = snap.val();
@@ -144,11 +147,12 @@ function startHost(room) {
   document.getElementById('btn-correct').onclick = () => awardPoints(1);
   document.getElementById('btn-wrong').onclick = () => awardPoints(-1);
   document.getElementById('btn-reset-buzz').onclick = resetBuzz;
-  document.getElementById('btn-close').onclick = closeQuestion;
+  document.getElementById('btn-close').onclick = () => closeQuestion();
 }
 
 function renderPlayers(players) {
   const bar = document.getElementById('players-bar');
+  if (!bar) return;
   bar.innerHTML = '';
 
   const list = Object.entries(players).sort((a, b) => a[1].joined - b[1].joined);
@@ -164,6 +168,8 @@ function renderPlayers(players) {
 
 function renderBoard(board) {
   const el = document.getElementById('board');
+  if (!el) return;
+
   if (el.children.length === 0) {
     CATEGORIES.forEach(cat => {
       const h = document.createElement('div');
@@ -197,27 +203,34 @@ function renderBoard(board) {
 function handleState(state) {
   const overlay = document.getElementById('question-overlay');
   const buzzStatus = document.getElementById('buzz-status');
+  if (!overlay) return;
 
   document.querySelectorAll('.player-chip').forEach(c => c.classList.remove('buzzed'));
 
   if (state.phase === 'question') {
     overlay.hidden = false;
     const [ci, vi] = (state.activeCell || '0_0').split('_').map(Number);
-    document.getElementById('q-category').textContent = CATEGORIES[ci];
-    document.getElementById('q-value').textContent = VALUES[vi];
-    currentValue = VALUES[vi];
+    const catEl = document.getElementById('q-category');
+    const valEl = document.getElementById('q-value');
+    if (catEl) catEl.textContent = CATEGORIES[ci] || '';
+    if (valEl) valEl.textContent = VALUES[vi] || '';
+    currentValue = VALUES[vi] || 0;
 
     if (state.buzzedBy) {
       const chip = document.querySelector(`.player-chip[data-id="${state.buzzedBy}"]`);
       if (chip) {
         chip.classList.add('buzzed');
-        const name = chip.querySelector('.name').textContent;
-        buzzStatus.textContent = `Нажал: ${name}`;
-        buzzStatus.style.color = '#f5d76e';
+        const name = chip.querySelector('.name')?.textContent || '?';
+        if (buzzStatus) {
+          buzzStatus.textContent = `Нажал: ${name}`;
+          buzzStatus.style.color = '#f5d76e';
+        }
       }
     } else {
-      buzzStatus.textContent = 'Ожидаем нажатие...';
-      buzzStatus.style.color = '#2ecc71';
+      if (buzzStatus) {
+        buzzStatus.textContent = 'Ожидаем нажатие...';
+        buzzStatus.style.color = '#2ecc71';
+      }
     }
   } else {
     overlay.hidden = true;
@@ -225,6 +238,7 @@ function handleState(state) {
 }
 
 async function openCell(ci, vi) {
+  if (!hostRoom) return;
   const key = `${ci}_${vi}`;
   const cellRef = db.ref(`rooms/${hostRoom}/board/${key}`);
   const snap = await cellRef.once('value');
@@ -239,6 +253,7 @@ async function openCell(ci, vi) {
 }
 
 async function awardPoints(sign) {
+  if (!hostRoom) return;
   const stateSnap = await db.ref(`rooms/${hostRoom}/state`).once('value');
   const state = stateSnap.val();
   if (!state?.buzzedBy) return;
@@ -257,6 +272,7 @@ async function awardPoints(sign) {
 }
 
 async function resetBuzz() {
+  if (!hostRoom) return;
   await db.ref(`rooms/${hostRoom}/state`).update({
     buzzedBy: null,
     buzzLocked: false
@@ -264,12 +280,23 @@ async function resetBuzz() {
 }
 
 async function closeQuestion() {
-  await db.ref(`rooms/${hostRoom}/state`).update({
-    phase: 'board',
-    activeCell: null,
-    buzzedBy: null,
-    buzzLocked: false
-  });
+  if (!hostRoom) {
+    console.error('hostRoom is null');
+    return;
+  }
+  try {
+    await db.ref(`rooms/${hostRoom}/state`).update({
+      phase: 'board',
+      activeCell: null,
+      buzzedBy: null,
+      buzzLocked: false
+    });
+  } catch (e) {
+    console.error('closeQuestion error:', e);
+    // На всякий случай прячем оверлей локально
+    const overlay = document.getElementById('question-overlay');
+    if (overlay) overlay.hidden = true;
+  }
 }
 
 // ===== PLAYER =====
@@ -346,7 +373,11 @@ async function buzz() {
 }
 
 function escapeHtml(str) {
-  return str.replace(/[&<>"']/g, m => ({
-    '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;'
+  return String(str).replace(/[&<>"']/g, m => ({
+    '&': '&',
+    '<': '<',
+    '>': '>',
+    '"': '"',
+    "'": '&#39;'
   })[m]);
 }
