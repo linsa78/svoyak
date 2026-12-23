@@ -12,6 +12,7 @@ const ROUND_VALUES = {
 
 const MAX_PLAYERS = 3;
 
+// Обычные вопросы
 const QUESTIONS = {
   '0_0': { q: 'Кто режиссёр фильма «Титаник»?', a: 'Джеймс Кэмерон' },
   '0_1': { q: 'Как зовут главного героя «Матрицы»?', a: 'Нео' },
@@ -35,17 +36,20 @@ const QUESTIONS = {
   '3_4': { q: 'Скорость света (км/с)?', a: '300 000' }
 };
 
-// ===== ЗВУКИ =====
-let audioCtx = null;
+// Вопросы финала (по одной на категорию)
+const FINAL_QUESTIONS = {
+  0: { q: 'Какой город был столицей Российской империи?', a: 'Санкт-Петербург' },
+  1: { q: 'Сколько хромосом у человека?', a: '46' },
+  2: { q: 'Кто написал «Войну и мир»?', a: 'Лев Толстой' },
+  3: { q: 'В каком году человек впервые вышел в космос?', a: '1961' }
+};
 
+let audioCtx = null;
 function getAudio() {
-  if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  }
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (audioCtx.state === 'suspended') audioCtx.resume();
   return audioCtx;
 }
-
 function playTone(freq, duration, type, volume) {
   try {
     const ctx = getAudio();
@@ -61,20 +65,15 @@ function playTone(freq, duration, type, volume) {
     osc.stop(ctx.currentTime + duration);
   } catch (e) {}
 }
-
 function playCorrect() {
-  // Радостный перезвон
   playTone(523, 0.12, 'sine', 0.3);
   setTimeout(() => playTone(659, 0.12, 'sine', 0.3), 100);
   setTimeout(() => playTone(784, 0.25, 'sine', 0.35), 200);
 }
-
 function playWrong() {
-  // Низкий «ошибка»
   playTone(200, 0.15, 'sawtooth', 0.2);
   setTimeout(() => playTone(150, 0.3, 'sawtooth', 0.25), 120);
 }
-
 function playBuzz() {
   playTone(880, 0.08, 'square', 0.15);
 }
@@ -85,9 +84,13 @@ function generateRoomCode() {
   for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
   return code;
 }
-
 function getValues(round) {
   return ROUND_VALUES[round] || ROUND_VALUES[1];
+}
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({
+    '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;'
+  })[m]);
 }
 
 async function createGame() {
@@ -115,7 +118,8 @@ async function createGame() {
         activeCell: null,
         buzzedBy: null,
         buzzLocked: false,
-        lockedPlayers: []
+        lockedPlayers: [],
+        finalCategory: null
       }
     });
     await Promise.race([write, timeout]);
@@ -162,7 +166,9 @@ async function joinGame() {
       }
     }
     const playerId = 'p' + Date.now();
-    await db.ref(`rooms/${code}/players/${playerId}`).set({ name, score: 0, joined: Date.now() });
+    await db.ref(`rooms/${code}/players/${playerId}`).set({
+      name, score: 0, joined: Date.now(), finalBet: null, finalResult: null
+    });
     location.href = `player.html?room=${code}&name=${encodeURIComponent(name)}&id=${playerId}`;
   } catch (e) {
     console.error(e);
@@ -171,9 +177,11 @@ async function joinGame() {
   }
 }
 
+// ===== HOST =====
 let hostRoom = null;
 let currentValue = 0;
 let forceClosed = false;
+let lastPlayers = {};
 
 function startHost(room) {
   hostRoom = room;
@@ -184,18 +192,34 @@ function startHost(room) {
   db.ref('rooms/' + room).on('value', (snap) => {
     const data = snap.val();
     if (!data) return;
-    const round = data.state?.round || 1;
+    lastPlayers = data.players || {};
+    const state = data.state || {};
+    const round = state.round || 1;
     const rdEl = document.getElementById('round-display');
-    if (rdEl) rdEl.textContent = round === 1 ? '1 раунд' : round === 2 ? '2 раунд' : 'Финал';
-    renderPlayers(data.players || {});
-    renderBoard(data.board || {}, data.state || {});
-    handleState(data.state || {});
+    if (rdEl) {
+      if (round === 1) rdEl.textContent = '1 раунд';
+      else if (round === 2) rdEl.textContent = '2 раунд';
+      else rdEl.textContent = 'ФИНАЛ';
+    }
+    renderPlayers(lastPlayers);
+
+    if (state.phase === 'final_pick' || state.phase === 'final_betting' ||
+        state.phase === 'final_question' || state.phase === 'final_done') {
+      renderFinalHost(state, lastPlayers);
+    } else {
+      hideFinalPanel();
+      renderBoard(data.board || {}, state);
+      handleState(state);
+    }
   });
 
   const btnR2 = document.getElementById('btn-round2');
   const btnF = document.getElementById('btn-final');
   if (btnR2) btnR2.onclick = () => goToRound(2);
   if (btnF) btnF.onclick = () => goToFinal();
+
+  const btnShowQ = document.getElementById('btn-show-final-q');
+  if (btnShowQ) btnShowQ.onclick = () => showFinalQuestion();
 }
 
 function renderPlayers(players) {
@@ -216,6 +240,9 @@ function renderPlayers(players) {
 function renderBoard(board, state) {
   const el = document.getElementById('board');
   if (!el) return;
+  el.style.display = '';
+  const wrap = document.getElementById('board-wrap');
+  if (wrap) wrap.style.display = '';
 
   const values = getValues(state.round || 1);
   const activeKey = state.activeCell;
@@ -224,6 +251,7 @@ function renderBoard(board, state) {
   if (needRedraw) {
     el.innerHTML = '';
     el.dataset.round = String(state.round || 1);
+    el.className = 'board';
     CATEGORIES.forEach((cat, ci) => {
       const label = document.createElement('div');
       label.className = 'cat-label';
@@ -268,14 +296,14 @@ function handleState(state) {
 
   if (forceClosed) {
     overlay.hidden = true;
-    if (state.phase !== 'question') forceClosed = false;
+    if (state.phase !== 'question' && state.phase !== 'final_question') forceClosed = false;
     return;
   }
 
   if (state.phase === 'question') {
     overlay.hidden = false;
     const key = state.activeCell || '0_0';
-    const [ci, vi] = key.split('_').map(Number);
+    const [, vi] = key.split('_').map(Number);
     const values = getValues(state.round || 1);
     currentValue = values[vi] || 0;
 
@@ -298,10 +326,186 @@ function handleState(state) {
     } else if (buzzStatus) {
       buzzStatus.textContent = '';
     }
+  } else if (state.phase === 'final_question') {
+    overlay.hidden = false;
+    const ci = state.finalCategory ?? 0;
+    const qa = FINAL_QUESTIONS[ci] || { q: 'Финальный вопрос', a: '—' };
+    const textEl = document.getElementById('q-text');
+    const ansEl = document.getElementById('q-answer');
+    if (textEl) textEl.textContent = qa.q;
+    if (ansEl) ansEl.textContent = 'Ответ: ' + qa.a;
+    if (buzzStatus) buzzStatus.textContent = 'Отвечают вслух';
   } else {
     overlay.hidden = true;
     const ansEl = document.getElementById('q-answer');
     if (ansEl) ansEl.hidden = true;
+  }
+}
+
+function hideFinalPanel() {
+  const panel = document.getElementById('final-panel');
+  if (panel) panel.hidden = true;
+}
+
+function renderFinalHost(state, players) {
+  const board = document.getElementById('board');
+  const wrap = document.getElementById('board-wrap');
+  const panel = document.getElementById('final-panel');
+  const title = document.getElementById('final-panel-title');
+  const betsEl = document.getElementById('final-bets');
+  const btnShow = document.getElementById('btn-show-final-q');
+  const overlay = document.getElementById('question-overlay');
+
+  if (state.phase === 'final_pick') {
+    // Выбор категории
+    if (wrap) wrap.style.display = '';
+    if (board) {
+      board.style.display = '';
+      board.innerHTML = '';
+      board.className = 'board final-cats';
+      board.dataset.round = 'final';
+      CATEGORIES.forEach((cat, ci) => {
+        const cell = document.createElement('div');
+        cell.className = 'final-cat-cell';
+        cell.textContent = cat;
+        cell.onclick = () => pickFinalCategory(ci);
+        board.appendChild(cell);
+      });
+    }
+    if (panel) panel.hidden = true;
+    if (overlay) overlay.hidden = true;
+  } else if (state.phase === 'final_betting') {
+    if (wrap) wrap.style.display = 'none';
+    if (panel) panel.hidden = false;
+    if (title) title.textContent = 'ФИНАЛ — ' + (CATEGORIES[state.finalCategory] || '');
+    if (overlay) overlay.hidden = true;
+
+    const entries = Object.entries(players).sort((a, b) => a[1].joined - b[1].joined);
+    let allBet = entries.length > 0;
+    betsEl.innerHTML = '';
+    entries.forEach(([id, p]) => {
+      const row = document.createElement('div');
+      row.className = 'final-bet-row';
+      const bet = p.finalBet;
+      const hasBet = bet !== null && bet !== undefined;
+      if (!hasBet) allBet = false;
+      row.innerHTML = `
+        <span class="fb-name">${escapeHtml(p.name)}</span>
+        <span class="fb-score">${p.score} очков</span>
+        <span class="fb-bet ${hasBet ? 'ready' : ''}">${hasBet ? '✓ Ставка сделана' : 'Ждём ставку...'}</span>
+      `;
+      betsEl.appendChild(row);
+    });
+    if (btnShow) btnShow.hidden = !allBet;
+  } else if (state.phase === 'final_question') {
+    if (wrap) wrap.style.display = 'none';
+    if (panel) panel.hidden = false;
+    if (title) title.textContent = 'ФИНАЛ — отвечают вслух';
+    if (btnShow) btnShow.hidden = true;
+
+    const entries = Object.entries(players).sort((a, b) => a[1].joined - b[1].joined);
+    betsEl.innerHTML = '';
+    entries.forEach(([id, p]) => {
+      const row = document.createElement('div');
+      row.className = 'final-bet-row';
+      const bet = p.finalBet || 0;
+      const result = p.finalResult; // null | 'ok' | 'fail'
+      row.innerHTML = `
+        <span class="fb-name">${escapeHtml(p.name)}</span>
+        <span class="fb-score">ставка: ${bet}</span>
+        <span class="fb-actions" data-id="${id}">
+          ${result === 'ok' ? '<span class="fb-ok">✓ Верно</span>' :
+            result === 'fail' ? '<span class="fb-fail">✗ Неверно</span>' :
+            `<button class="btn success btn-sm" data-act="ok">Верно</button>
+             <button class="btn danger btn-sm" data-act="fail">Неверно</button>`}
+        </span>
+      `;
+      betsEl.appendChild(row);
+    });
+
+    betsEl.querySelectorAll('[data-act]').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.closest('[data-id]').dataset.id;
+        const act = btn.dataset.act;
+        setFinalResult(id, act);
+      };
+    });
+
+    handleState(state);
+  } else if (state.phase === 'final_done') {
+    if (wrap) wrap.style.display = 'none';
+    if (panel) panel.hidden = false;
+    if (title) title.textContent = 'ИТОГИ ФИНАЛА';
+    if (btnShow) btnShow.hidden = true;
+    if (overlay) overlay.hidden = true;
+
+    const entries = Object.entries(players).sort((a, b) => b[1].score - a[1].score);
+    betsEl.innerHTML = '';
+    entries.forEach(([id, p], i) => {
+      const row = document.createElement('div');
+      row.className = 'final-bet-row' + (i === 0 ? ' winner' : '');
+      row.innerHTML = `
+        <span class="fb-name">${i === 0 ? '🏆 ' : ''}${escapeHtml(p.name)}</span>
+        <span class="fb-score">${p.score}</span>
+      `;
+      betsEl.appendChild(row);
+    });
+  }
+}
+
+async function pickFinalCategory(ci) {
+  if (!hostRoom) return;
+  // Сбросить ставки
+  const snap = await db.ref(`rooms/${hostRoom}/players`).once('value');
+  const players = snap.val() || {};
+  const updates = {};
+  Object.keys(players).forEach(id => {
+    updates[`players/${id}/finalBet`] = null;
+    updates[`players/${id}/finalResult`] = null;
+  });
+  updates['state/phase'] = 'final_betting';
+  updates['state/finalCategory'] = ci;
+  updates['state/round'] = 'final';
+  await db.ref('rooms/' + hostRoom).update(updates);
+}
+
+async function showFinalQuestion() {
+  if (!hostRoom) return;
+  forceClosed = false;
+  await db.ref(`rooms/${hostRoom}/state`).update({ phase: 'final_question' });
+}
+
+async function setFinalResult(playerId, result) {
+  if (!hostRoom) return;
+  try {
+    const pSnap = await db.ref(`rooms/${hostRoom}/players/${playerId}`).once('value');
+    const p = pSnap.val();
+    if (!p || p.finalResult) return;
+
+    const bet = p.finalBet || 0;
+    let newScore = p.score || 0;
+    if (result === 'ok') {
+      newScore += bet;
+      playCorrect();
+    } else {
+      newScore -= bet;
+      playWrong();
+    }
+
+    await db.ref(`rooms/${hostRoom}/players/${playerId}`).update({
+      score: newScore,
+      finalResult: result
+    });
+
+    // Проверить все ли отмечены
+    const allSnap = await db.ref(`rooms/${hostRoom}/players`).once('value');
+    const all = allSnap.val() || {};
+    const done = Object.values(all).every(pl => pl.finalResult === 'ok' || pl.finalResult === 'fail');
+    if (done) {
+      await db.ref(`rooms/${hostRoom}/state`).update({ phase: 'final_done' });
+    }
+  } catch (e) {
+    console.error(e);
   }
 }
 
@@ -310,7 +514,6 @@ async function openCell(ci, vi) {
   forceClosed = false;
   const ansEl = document.getElementById('q-answer');
   if (ansEl) ansEl.hidden = true;
-
   const key = `${ci}_${vi}`;
   try {
     const snap = await db.ref(`rooms/${hostRoom}/board/${key}`).once('value');
@@ -331,12 +534,11 @@ async function awardPoints(sign) {
   if (!hostRoom) return;
   try {
     const state = (await db.ref(`rooms/${hostRoom}/state`).once('value')).val();
-    if (!state?.buzzedBy) return;
+    if (!state?.buzzedBy || state.phase !== 'question') return;
     const playerId = state.buzzedBy;
     const playerRef = db.ref(`rooms/${hostRoom}/players/${playerId}/score`);
     const score = (await playerRef.once('value')).val() || 0;
     await playerRef.set(score + sign * currentValue);
-
     if (sign > 0) {
       playCorrect();
       await db.ref(`rooms/${hostRoom}/board/${state.activeCell}/used`).set(true);
@@ -359,12 +561,9 @@ async function awardPoints(sign) {
 async function resetBuzz() {
   if (!hostRoom) return;
   try {
-    await db.ref(`rooms/${hostRoom}/state`).update({
-      buzzedBy: null,
-      buzzLocked: false
-    });
+    await db.ref(`rooms/${hostRoom}/state`).update({ buzzedBy: null, buzzLocked: false });
   } catch (e) {
-    console.error('resetBuzz', e);
+    console.error(e);
   }
 }
 
@@ -375,12 +574,20 @@ function closeQuestion() {
   const ansEl = document.getElementById('q-answer');
   if (ansEl) ansEl.hidden = true;
   if (!hostRoom) return;
-  db.ref(`rooms/${hostRoom}/state`).update({
-    phase: 'board',
-    activeCell: null,
-    buzzedBy: null,
-    buzzLocked: false,
-    lockedPlayers: []
+  db.ref(`rooms/${hostRoom}/state`).once('value').then(snap => {
+    const state = snap.val() || {};
+    // В финале Esc только прячет вопрос визуально, фазу не сбрасываем в board
+    if (state.phase === 'final_question') {
+      forceClosed = false;
+      return;
+    }
+    return db.ref(`rooms/${hostRoom}/state`).update({
+      phase: 'board',
+      activeCell: null,
+      buzzedBy: null,
+      buzzLocked: false,
+      lockedPlayers: []
+    });
   }).then(() => { forceClosed = false; }).catch(e => console.error(e));
 }
 
@@ -402,7 +609,8 @@ async function goToRound(round) {
       activeCell: null,
       buzzedBy: null,
       buzzLocked: false,
-      lockedPlayers: []
+      lockedPlayers: [],
+      finalCategory: null
     }
   });
 }
@@ -410,17 +618,26 @@ async function goToRound(round) {
 async function goToFinal() {
   if (!hostRoom) return;
   if (!confirm('Перейти к финалу?')) return;
-  await db.ref(`rooms/${hostRoom}/state`).update({
-    round: 'final',
-    phase: 'final',
-    activeCell: null,
-    buzzedBy: null,
-    buzzLocked: false,
-    lockedPlayers: []
+  // Сброс ставок
+  const snap = await db.ref(`rooms/${hostRoom}/players`).once('value');
+  const players = snap.val() || {};
+  const updates = {
+    'state/round': 'final',
+    'state/phase': 'final_pick',
+    'state/finalCategory': null,
+    'state/activeCell': null,
+    'state/buzzedBy': null,
+    'state/buzzLocked': false,
+    'state/lockedPlayers': []
+  };
+  Object.keys(players).forEach(id => {
+    updates[`players/${id}/finalBet`] = null;
+    updates[`players/${id}/finalResult`] = null;
   });
-  alert('Финал скоро.');
+  await db.ref('rooms/' + hostRoom).update(updates);
 }
 
+// ===== PLAYER =====
 let playerRoom = null;
 let playerId = null;
 
@@ -430,15 +647,79 @@ function startPlayer(room, name) {
   playerId = params.get('id');
   document.getElementById('my-name').textContent = name;
   document.getElementById('room-code-display').textContent = room;
+
   const btn = document.getElementById('buzz-btn');
   const feedback = document.getElementById('buzz-feedback');
+  const buzzArea = document.getElementById('buzz-area');
+  const finalArea = document.getElementById('final-bet-area');
+  const betForm = document.getElementById('bet-form');
+  const betDone = document.getElementById('bet-done');
+  const finalHint = document.getElementById('final-hint');
+  const betInput = document.getElementById('bet-input');
+  const maxBet = document.getElementById('max-bet');
+  const betSubmit = document.getElementById('bet-submit');
+  const myBetDisplay = document.getElementById('my-bet-display');
 
-  db.ref(`rooms/${room}/players/${playerId}/score`).on('value', snap => {
-    document.getElementById('my-score').textContent = snap.val() || 0;
+  let myScore = 0;
+
+  db.ref(`rooms/${room}/players/${playerId}`).on('value', snap => {
+    const p = snap.val() || {};
+    myScore = p.score || 0;
+    document.getElementById('my-score').textContent = myScore;
+    if (p.finalBet !== null && p.finalBet !== undefined) {
+      if (myBetDisplay) myBetDisplay.textContent = p.finalBet;
+    }
   });
 
   db.ref(`rooms/${room}/state`).on('value', snap => {
     const state = snap.val() || {};
+    const phase = state.phase;
+
+    // Финальные фазы
+    if (phase === 'final_pick' || phase === 'final_betting' ||
+        phase === 'final_question' || phase === 'final_done') {
+      if (buzzArea) buzzArea.hidden = true;
+      if (finalArea) finalArea.hidden = false;
+
+      if (phase === 'final_pick') {
+        if (finalHint) finalHint.textContent = 'Жди выбор категории...';
+        if (betForm) betForm.hidden = true;
+        if (betDone) betDone.hidden = true;
+      } else if (phase === 'final_betting') {
+        db.ref(`rooms/${room}/players/${playerId}/finalBet`).once('value').then(bSnap => {
+          const bet = bSnap.val();
+          if (bet !== null && bet !== undefined) {
+            if (betForm) betForm.hidden = true;
+            if (betDone) betDone.hidden = false;
+            if (myBetDisplay) myBetDisplay.textContent = bet;
+            if (finalHint) finalHint.textContent = '';
+          } else {
+            if (finalHint) finalHint.textContent = 'Категория выбрана! Сделай ставку';
+            if (betForm) betForm.hidden = false;
+            if (betDone) betDone.hidden = true;
+            if (maxBet) maxBet.textContent = Math.max(0, myScore);
+            if (betInput) {
+              betInput.max = Math.max(0, myScore);
+              betInput.value = 0;
+            }
+          }
+        });
+      } else if (phase === 'final_question') {
+        if (betForm) betForm.hidden = true;
+        if (betDone) betDone.hidden = false;
+        if (finalHint) finalHint.textContent = 'Отвечай вслух ведущему!';
+      } else if (phase === 'final_done') {
+        if (betForm) betForm.hidden = true;
+        if (betDone) betDone.hidden = true;
+        if (finalHint) finalHint.textContent = 'Игра окончена!';
+      }
+      return;
+    }
+
+    // Обычная игра
+    if (buzzArea) buzzArea.hidden = false;
+    if (finalArea) finalArea.hidden = true;
+
     const locked = state.lockedPlayers || [];
     if (state.phase !== 'question') {
       btn.disabled = true;
@@ -478,7 +759,20 @@ function startPlayer(room, name) {
       feedback.textContent = '';
     }
   });
+
   btn.onclick = buzz;
+
+  if (betSubmit) {
+    betSubmit.onclick = async () => {
+      let bet = parseInt(betInput.value, 10);
+      if (isNaN(bet) || bet < 0) bet = 0;
+      if (bet > myScore) bet = myScore;
+      await db.ref(`rooms/${playerRoom}/players/${playerId}/finalBet`).set(bet);
+      if (betForm) betForm.hidden = true;
+      if (betDone) betDone.hidden = false;
+      if (myBetDisplay) myBetDisplay.textContent = bet;
+    };
+  }
 }
 
 async function buzz() {
@@ -492,14 +786,4 @@ async function buzz() {
     state.buzzedBy = playerId;
     return state;
   });
-}
-
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, m => ({
-    '&': '&',
-    '<': '<',
-    '>': '>',
-    '"': '"',
-    "'": '&#39;'
-  })[m]);
 }
