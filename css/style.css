@@ -11,7 +11,6 @@ body {
   min-height: 100vh;
 }
 
-/* ===== LANDING ===== */
 .landing {
   display: flex;
   align-items: center;
@@ -113,7 +112,6 @@ input:focus {
   min-height: 24px;
 }
 
-/* ===== HOST ===== */
 .host {
   display: flex;
   flex-direction: column;
@@ -174,7 +172,6 @@ header {
   color: #0a1628;
 }
 
-/* Board */
 .board {
   flex: 1;
   display: grid;
@@ -227,20 +224,19 @@ header {
   cursor: default;
 }
 
-.cell.active {
-  outline: 3px solid #f5d76e;
-  background: #1a5a9e;
-}
-
-/* Question overlay */
+/* ГЛАВНЫЙ ФИКС: оверлей скрывается через hidden */
 .question-overlay {
   position: fixed;
   inset: 0;
   background: rgba(5, 15, 30, 0.92);
-  display: flex;
   align-items: center;
   justify-content: center;
   z-index: 100;
+  display: none; /* по умолчанию скрыт */
+}
+
+.question-overlay:not([hidden]) {
+  display: flex; /* показываем только когда нет hidden */
 }
 
 .question-card {
@@ -307,7 +303,6 @@ header {
   justify-content: center;
 }
 
-/* ===== PLAYER ===== */
 .player {
   display: flex;
   align-items: center;
