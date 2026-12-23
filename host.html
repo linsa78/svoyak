@@ -11,15 +11,11 @@
     <div class="room-info">
       Комната: <strong id="room-display">----</strong>
     </div>
-    <div class="players-bar" id="players-bar">
-      <!-- игроки появятся здесь -->
-    </div>
+    <div class="players-bar" id="players-bar"></div>
   </header>
 
   <main>
-    <div class="board" id="board">
-      <!-- поле генерируется скриптом -->
-    </div>
+    <div class="board" id="board"></div>
 
     <div class="question-overlay" id="question-overlay" hidden>
       <div class="question-card">
@@ -33,7 +29,7 @@
           <button id="btn-correct" class="btn success">Верно (+)</button>
           <button id="btn-wrong" class="btn danger">Неверно (−)</button>
           <button id="btn-reset-buzz" class="btn">Сбросить кнопку</button>
-          <button id="btn-close" class="btn">Закрыть</button>
+          <button id="btn-close" class="btn" type="button">Закрыть</button>
         </div>
       </div>
     </div>
@@ -46,8 +42,21 @@
   <script>
     const params = new URLSearchParams(location.search);
     const room = params.get('room');
-    if (!room) location.href = 'index.html';
-    startHost(room);
+    if (!room) {
+      location.href = 'index.html';
+    } else {
+      // Сразу показываем код, не ждём Firebase
+      document.getElementById('room-display').textContent = room;
+      document.getElementById('room-display-q').textContent = room;
+
+      // Кнопка Закрыть работает даже если Firebase тупит
+      document.getElementById('btn-close').addEventListener('click', function () {
+        document.getElementById('question-overlay').hidden = true;
+        if (typeof closeQuestion === 'function') closeQuestion();
+      });
+
+      startHost(room);
+    }
   </script>
 </body>
 </html>
