@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ведущий — Своя игра</title>
   <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .question-overlay[hidden],
+    .question-overlay.closed {
+      display: none !important;
+    }
+  </style>
 </head>
 <body class="host">
   <header>
@@ -45,15 +51,19 @@
     if (!room) {
       location.href = 'index.html';
     } else {
-      // Сразу показываем код, не ждём Firebase
       document.getElementById('room-display').textContent = room;
       document.getElementById('room-display-q').textContent = room;
 
-      // Кнопка Закрыть работает даже если Firebase тупит
-      document.getElementById('btn-close').addEventListener('click', function () {
-        document.getElementById('question-overlay').hidden = true;
+      // Жёсткое закрытие — не зависит от Firebase
+      document.getElementById('btn-close').onclick = function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const ov = document.getElementById('question-overlay');
+        ov.hidden = true;
+        ov.classList.add('closed');
+        ov.style.display = 'none';
         if (typeof closeQuestion === 'function') closeQuestion();
-      });
+      };
 
       startHost(room);
     }
