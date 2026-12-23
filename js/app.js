@@ -129,7 +129,6 @@ let currentValue = 0;
 function startHost(room) {
   hostRoom = room;
 
-  // Показываем код комнаты в двух местах
   const el1 = document.getElementById('room-display');
   const el2 = document.getElementById('room-display-q');
   if (el1) el1.textContent = room;
@@ -144,10 +143,16 @@ function startHost(room) {
     handleState(data.state || {});
   });
 
-  document.getElementById('btn-correct').onclick = () => awardPoints(1);
-  document.getElementById('btn-wrong').onclick = () => awardPoints(-1);
-  document.getElementById('btn-reset-buzz').onclick = resetBuzz;
-  document.getElementById('btn-close').onclick = () => closeQuestion();
+  // Привязываем кнопки напрямую
+  const btnCorrect = document.getElementById('btn-correct');
+  const btnWrong = document.getElementById('btn-wrong');
+  const btnReset = document.getElementById('btn-reset-buzz');
+  const btnClose = document.getElementById('btn-close');
+
+  if (btnCorrect) btnCorrect.onclick = () => awardPoints(1);
+  if (btnWrong) btnWrong.onclick = () => awardPoints(-1);
+  if (btnReset) btnReset.onclick = () => resetBuzz();
+  if (btnClose) btnClose.onclick = () => closeQuestion();
 }
 
 function renderPlayers(players) {
@@ -240,63 +245,71 @@ function handleState(state) {
 async function openCell(ci, vi) {
   if (!hostRoom) return;
   const key = `${ci}_${vi}`;
-  const cellRef = db.ref(`rooms/${hostRoom}/board/${key}`);
-  const snap = await cellRef.once('value');
-  if (snap.val()?.used) return;
+  try {
+    const cellRef = db.ref(`rooms/${hostRoom}/board/${key}`);
+    const snap = await cellRef.once('value');
+    if (snap.val()?.used) return;
 
-  await db.ref(`rooms/${hostRoom}/state`).update({
-    phase: 'question',
-    activeCell: key,
-    buzzedBy: null,
-    buzzLocked: false
-  });
+    await db.ref(`rooms/${hostRoom}/state`).update({
+      phase: 'question',
+      activeCell: key,
+      buzzedBy: null,
+      buzzLocked: false
+    });
+  } catch (e) {
+    console.error('openCell error:', e);
+  }
 }
 
 async function awardPoints(sign) {
   if (!hostRoom) return;
-  const stateSnap = await db.ref(`rooms/${hostRoom}/state`).once('value');
-  const state = stateSnap.val();
-  if (!state?.buzzedBy) return;
+  try {
+    const stateSnap = await db.ref(`rooms/${hostRoom}/state`).once('value');
+    const state = stateSnap.val();
+    if (!state?.buzzedBy) return;
 
-  const playerRef = db.ref(`rooms/${hostRoom}/players/${state.buzzedBy}/score`);
-  const scoreSnap = await playerRef.once('value');
-  const newScore = (scoreSnap.val() || 0) + sign * currentValue;
-  await playerRef.set(newScore);
+    const playerRef = db.ref(`rooms/${hostRoom}/players/${state.buzzedBy}/score`);
+    const scoreSnap = await playerRef.once('value');
+    const newScore = (scoreSnap.val() || 0) + sign * currentValue;
+    await playerRef.set(newScore);
 
-  if (sign > 0) {
-    await db.ref(`rooms/${hostRoom}/board/${state.activeCell}/used`).set(true);
-    await closeQuestion();
-  } else {
-    await resetBuzz();
+    if (sign > 0) {
+      await db.ref(`rooms/${hostRoom}/board/${state.activeCell}/used`).set(true);
+      closeQuestion();
+    } else {
+      resetBuzz();
+    }
+  } catch (e) {
+    console.error('awardPoints error:', e);
   }
 }
 
 async function resetBuzz() {
   if (!hostRoom) return;
-  await db.ref(`rooms/${hostRoom}/state`).update({
-    buzzedBy: null,
-    buzzLocked: false
-  });
-}
-
-async function closeQuestion() {
-  if (!hostRoom) {
-    console.error('hostRoom is null');
-    return;
-  }
   try {
     await db.ref(`rooms/${hostRoom}/state`).update({
-      phase: 'board',
-      activeCell: null,
       buzzedBy: null,
       buzzLocked: false
     });
   } catch (e) {
-    console.error('closeQuestion error:', e);
-    // На всякий случай прячем оверлей локально
-    const overlay = document.getElementById('question-overlay');
-    if (overlay) overlay.hidden = true;
+    console.error('resetBuzz error:', e);
   }
+}
+
+function closeQuestion() {
+  // Сразу прячем окно — не ждём Firebase
+  const overlay = document.getElementById('question-overlay');
+  if (overlay) overlay.hidden = true;
+
+  if (!hostRoom) return;
+
+  // В фоне обновляем состояние
+  db.ref(`rooms/${hostRoom}/state`).update({
+    phase: 'board',
+    activeCell: null,
+    buzzedBy: null,
+    buzzLocked: false
+  }).catch(e => console.error('closeQuestion firebase error:', e));
 }
 
 // ===== PLAYER =====
