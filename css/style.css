@@ -283,7 +283,14 @@ header {
 .q-text {
   font-size: 1.6rem;
   line-height: 1.4;
-  margin-bottom: 32px;
+  margin-bottom: 12px;
+}
+
+.q-answer {
+  font-size: 1.1rem;
+  color: #8ba3c7;
+  margin-bottom: 24px;
+  font-style: italic;
 }
 
 .buzz-status {
