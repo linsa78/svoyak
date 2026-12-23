@@ -125,9 +125,11 @@ async function joinGame() {
 // ===== HOST =====
 let hostRoom = null;
 let currentValue = 0;
+let forceClosed = false; // чтобы окно не открывалось обратно
 
 function startHost(room) {
   hostRoom = room;
+  forceClosed = false;
 
   const el1 = document.getElementById('room-display');
   const el2 = document.getElementById('room-display-q');
@@ -143,7 +145,6 @@ function startHost(room) {
     handleState(data.state || {});
   });
 
-  // Привязываем кнопки напрямую
   const btnCorrect = document.getElementById('btn-correct');
   const btnWrong = document.getElementById('btn-wrong');
   const btnReset = document.getElementById('btn-reset-buzz');
@@ -212,7 +213,7 @@ function handleState(state) {
 
   document.querySelectorAll('.player-chip').forEach(c => c.classList.remove('buzzed'));
 
-  if (state.phase === 'question') {
+  if (state.phase === 'question' && !forceClosed) {
     overlay.hidden = false;
     const [ci, vi] = (state.activeCell || '0_0').split('_').map(Number);
     const catEl = document.getElementById('q-category');
@@ -239,11 +240,17 @@ function handleState(state) {
     }
   } else {
     overlay.hidden = true;
+    // Если в базе уже board — сбрасываем флаг
+    if (state.phase !== 'question') {
+      forceClosed = false;
+    }
   }
 }
 
 async function openCell(ci, vi) {
   if (!hostRoom) return;
+  forceClosed = false; // разрешаем снова открывать
+
   const key = `${ci}_${vi}`;
   try {
     const cellRef = db.ref(`rooms/${hostRoom}/board/${key}`);
@@ -297,19 +304,27 @@ async function resetBuzz() {
 }
 
 function closeQuestion() {
-  // Сразу прячем окно — не ждём Firebase
+  forceClosed = true;
+
+  // Сразу прячем
   const overlay = document.getElementById('question-overlay');
   if (overlay) overlay.hidden = true;
 
   if (!hostRoom) return;
 
-  // В фоне обновляем состояние
+  // Пишем в Firebase
   db.ref(`rooms/${hostRoom}/state`).update({
     phase: 'board',
     activeCell: null,
     buzzedBy: null,
     buzzLocked: false
-  }).catch(e => console.error('closeQuestion firebase error:', e));
+  }).then(() => {
+    // Успешно записали — можно сбросить флаг
+    forceClosed = false;
+  }).catch(e => {
+    console.error('closeQuestion firebase error:', e);
+    // Даже при ошибке оставляем закрытым
+  });
 }
 
 // ===== PLAYER =====
