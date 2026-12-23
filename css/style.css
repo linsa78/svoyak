@@ -308,6 +308,11 @@ header {
   flex-shrink: 0;
 }
 
+/* Не показывать панель финала в обычных раундах */
+.final-panel[hidden] {
+  display: none !important;
+}
+
 /* Финал панель */
 .final-panel {
   flex: 1;
