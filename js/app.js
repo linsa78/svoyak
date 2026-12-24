@@ -97,7 +97,7 @@ function getCategories(round) {
 const FINAL_CONTENT = {
   0: { type: 'image', images: ['assets/final/ya-karta/cuba.jpg'], q: 'Какая страна выделена на карте?', a: 'Куба' },
   1: { type: 'images', images: ['assets/final/ii/ai.jpg', 'assets/final/ii/real.jpg'], q: 'Перед вами две фотографии. Какая из них создана искусственным интеллектом?', a: 'Первая фотография (ai.jpg) создана ИИ, вторая (real.jpg) — настоящая.' },
-  2: { type: 'text', q: 'Материал для категории «Что было дальше?» ещё не добавлен.', a: '' },
+  2: { type: 'video', video: 'assets/final/chto-bilo-dalshe/video.mp4', pauseAt: 3.5, q: 'Смотрите внимательно. Что произойдёт дальше?', a: '' },
   3: { type: 'text', q: 'Изображение для категории «Обман зрения» ещё не добавлено.', a: '' }
 };
 
@@ -464,7 +464,9 @@ function handleState(state) {
     const ansEl = document.getElementById('q-answer');
     const imageEl = document.getElementById('q-image');
     const image2El = document.getElementById('q-image-2');
-    if (textEl) { textEl.textContent = item.q; textEl.hidden = item.type === 'image' || item.type === 'images'; }
+    const finalVideo = document.getElementById('final-video');
+    const finalVideoButton = document.getElementById('final-video-continue');
+    if (textEl) { textEl.textContent = item.q; textEl.hidden = item.type === 'image' || item.type === 'images' || item.type === 'video'; }
     if (imageEl) {
       imageEl.onerror = () => { imageEl.hidden = true; };
       imageEl.src = item.images?.[0] || '';
@@ -474,6 +476,55 @@ function handleState(state) {
       image2El.onerror = () => { image2El.hidden = true; };
       image2El.src = item.images?.[1] || '';
       image2El.hidden = !item.images?.[1];
+    }
+    if (finalVideo) {
+      if (item.type === 'video') {
+        finalVideo.hidden = false;
+        if (finalVideo.dataset.finalCategory !== String(ci)) {
+          finalVideo.pause();
+          finalVideo.src = item.video;
+          finalVideo.dataset.finalCategory = String(ci);
+          finalVideo.dataset.cutReached = '0';
+          finalVideo.currentTime = 0;
+          if (finalVideoButton) {
+            finalVideoButton.textContent = '▶ Запустить видео';
+            finalVideoButton.hidden = false;
+          }
+        }
+        finalVideo.ontimeupdate = () => {
+          if (item.pauseAt && finalVideo.currentTime >= item.pauseAt && finalVideo.dataset.cutReached !== '1') {
+            finalVideo.pause();
+            finalVideo.currentTime = item.pauseAt;
+            finalVideo.dataset.cutReached = '1';
+            if (finalVideoButton) {
+              finalVideoButton.textContent = '▶ Продолжить';
+              finalVideoButton.hidden = false;
+            }
+          }
+        };
+        if (finalVideoButton) {
+          finalVideoButton.onclick = () => {
+            if (finalVideo.dataset.cutReached === '1') {
+              finalVideoButton.hidden = true;
+              finalVideo.play().catch(err => console.error('Не удалось продолжить видео:', err));
+            } else {
+              finalVideoButton.hidden = true;
+              finalVideo.play().catch(err => {
+                console.error('Не удалось запустить видео:', err);
+                finalVideoButton.textContent = '▶ Запустить видео';
+                finalVideoButton.hidden = false;
+              });
+            }
+          };
+        }
+      } else {
+        finalVideo.pause();
+        finalVideo.hidden = true;
+        finalVideo.removeAttribute('src');
+        finalVideo.dataset.finalCategory = '';
+        finalVideo.dataset.cutReached = '0';
+        if (finalVideoButton) finalVideoButton.hidden = true;
+      }
     }
     if (ansEl) {
       ansEl.textContent = item.a ? 'Ответ: ' + item.a : '';
