@@ -657,3 +657,8 @@ header {
   .music-controls { bottom: 16px; width: 100%; padding: 0 12px; }
   .music-controls .btn { min-width: 0; padding: 12px 14px; }
 }
+
+
+/* Два изображения в финальной категории «ИИ» */
+#question-overlay .q-image-secondary { margin-top: 12px; }
+#question-overlay .q-image { max-width: min(46vw, 680px); max-height: 62vh; object-fit: contain; }
