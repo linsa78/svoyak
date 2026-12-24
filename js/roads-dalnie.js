@@ -27,8 +27,8 @@
     },
     '0_4': {
       q: '',
-      a: 'Альфстронгер',
-      image: 'assets/logos/alfstronger.png'
+      a: 'PSG',
+      image: 'assets/logos/psg.png'
     }
   };
 
