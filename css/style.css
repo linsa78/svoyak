@@ -433,10 +433,22 @@ header {
   text-shadow: 0 2px 20px rgba(0,0,0,0.5);
 }
 
+.question-fullscreen {
+  position: relative;
+}
+
 .question-fullscreen .q-answer {
-  margin-top: 32px;
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 36px;
+  transform: translateX(-50%);
+  width: min(90vw, 1100px);
   max-width: 1100px;
-  padding: 24px;
+  margin: 0;
+  padding: 18px 28px;
+  border-radius: 14px;
+  background: rgba(26, 10, 10, 0.88);
   font-size: clamp(1.8rem, 3.2vw, 3rem);
   line-height: 1.3;
   color: #f5d76e;
