@@ -702,3 +702,6 @@ header {
 #question-overlay #final-video-continue[hidden] {
   display: none !important;
 }
+
+/* force-hide-non-active-question-images */
+#question-overlay img.q-image[hidden] { display: none !important; }
