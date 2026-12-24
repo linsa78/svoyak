@@ -548,6 +548,17 @@ header {
   min-height: 28px;
 }
 
+.modifier-display {
+  margin-top: 22px;
+  padding: 18px;
+  border: 1px solid #f5d76e;
+  border-radius: 14px;
+  color: #f5d76e;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
 .room-hint {
   color: #6a4040;
   font-size: 0.95rem;
