@@ -693,3 +693,12 @@ header {
   min-width: 220px;
   box-shadow: 0 4px 20px rgba(0,0,0,.5);
 }
+
+
+/* Явно соблюдаем hidden даже при стилях финальных изображений */
+#question-overlay .q-image[hidden],
+#question-overlay .q-text[hidden],
+#question-overlay .final-video[hidden],
+#question-overlay #final-video-continue[hidden] {
+  display: none !important;
+}
