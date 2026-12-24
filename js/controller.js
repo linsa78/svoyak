@@ -34,24 +34,22 @@ if (!controllerRoom) {
       const state = data.state || {};
       const players = data.players || {};
       if (state.phase === 'final_question') {
-        statusEl.textContent = 'Игроки отвечают вслух. Отметьте ответы ниже — эти отметки видны только на пульте.';
+        statusEl.textContent = 'Финал: отметьте ответы игроков. Здесь же можно вручную менять баллы.';
         const qa = CONTROLLER_FINAL_QUESTIONS[state.finalCategory ?? 0];
         questionEl.textContent = qa ? 'Ответ для ведущего: ' + qa.a : '';
-        renderControllerPlayers(players);
       } else if (state.phase === 'final_done') {
-        statusEl.textContent = 'Все ответы оценены. Итоги уже показаны на игровом экране.';
+        statusEl.textContent = 'Финал завершён. Можно проверить и при необходимости исправить итоговые баллы.';
         questionEl.textContent = '';
-        renderControllerPlayers(players);
       } else {
-        statusEl.textContent = 'Пульт готов. Оценивание появится после показа финального вопроса.';
+        statusEl.textContent = 'Пульт активен. Баллы можно менять в любой момент игры.';
         questionEl.textContent = '';
-        playersEl.innerHTML = '';
       }
+      renderControllerPlayers(players, state.phase);
     });
   }
 }
 
-function renderControllerPlayers(players) {
+function renderControllerPlayers(players, phase) {
   const entries = Object.entries(players).sort((a, b) => (a[1].joined || 0) - (b[1].joined || 0));
   playersEl.innerHTML = '';
   if (!entries.length) {
@@ -61,28 +59,41 @@ function renderControllerPlayers(players) {
   entries.forEach(([id, player]) => {
     const row = document.createElement('section');
     row.className = 'controller-row';
-    const info = document.createElement('div');
+
+    const main = document.createElement('div');
+    main.className = 'controller-main';
     const name = document.createElement('div');
     name.className = 'controller-name';
     name.textContent = player.name || 'Игрок';
     const meta = document.createElement('div');
     meta.className = 'controller-meta';
-    meta.textContent = 'Ставка: ' + (player.finalBet ?? 0) + ' · Текущий счёт: ' + (player.score || 0);
-    info.append(name, meta);
+    meta.textContent = 'Текущий счёт: ' + (Number(player.score) || 0) +
+      (phase === 'final_betting' || phase === 'final_question' || phase === 'final_done'
+        ? ' · Ставка: ' + (player.finalBet ?? 0) : '');
+    main.append(name, meta);
+
+    const tools = document.createElement('div');
+    tools.className = 'score-tools';
+    const amount = document.createElement('input');
+    amount.type = 'number';
+    amount.min = '0';
+    amount.step = '1';
+    amount.placeholder = 'Баллы';
+    amount.setAttribute('aria-label', 'Количество баллов для изменения счёта ' + (player.name || 'игрока'));
+    const add = document.createElement('button');
+    add.className = 'btn success';
+    add.textContent = '+ Начислить';
+    add.onclick = () => changeControllerScore(id, amount.value, 1);
+    const subtract = document.createElement('button');
+    subtract.className = 'btn danger';
+    subtract.textContent = '− Снять';
+    subtract.onclick = () => changeControllerScore(id, amount.value, -1);
+    tools.append(amount, add, subtract);
+    main.appendChild(tools);
 
     const actions = document.createElement('div');
     actions.className = 'controller-actions';
-    if (player.finalResult === 'ok') {
-      const result = document.createElement('span');
-      result.className = 'controller-done';
-      result.textContent = '✓ Верно';
-      actions.appendChild(result);
-    } else if (player.finalResult === 'fail') {
-      const result = document.createElement('span');
-      result.className = 'controller-wrong';
-      result.textContent = '✗ Неверно';
-      actions.appendChild(result);
-    } else {
+    if (phase === 'final_question' && !player.finalResult) {
       const yes = document.createElement('button');
       yes.className = 'btn success';
       yes.textContent = 'Верно';
@@ -92,10 +103,36 @@ function renderControllerPlayers(players) {
       no.textContent = 'Неверно';
       no.onclick = () => markControllerResult(id, 'fail');
       actions.append(yes, no);
+    } else if (player.finalResult === 'ok') {
+      const result = document.createElement('span');
+      result.className = 'controller-done';
+      result.textContent = '✓ Верно';
+      actions.appendChild(result);
+    } else if (player.finalResult === 'fail') {
+      const result = document.createElement('span');
+      result.className = 'controller-wrong';
+      result.textContent = '✗ Неверно';
+      actions.appendChild(result);
     }
-    row.append(info, actions);
+    row.append(main, actions);
     playersEl.appendChild(row);
   });
+}
+
+async function changeControllerScore(playerId, rawAmount, direction) {
+  const amount = Math.floor(Number(rawAmount));
+  if (!Number.isFinite(amount) || amount <= 0) {
+    statusEl.textContent = 'Введи количество баллов больше нуля.';
+    return;
+  }
+  const scoreRef = db.ref('rooms/' + controllerRoom + '/players/' + playerId + '/score');
+  try {
+    await scoreRef.transaction(current => (Number(current) || 0) + direction * amount);
+    statusEl.textContent = direction > 0 ? 'Баллы начислены.' : 'Баллы сняты.';
+  } catch (error) {
+    console.error(error);
+    statusEl.textContent = 'Не удалось изменить баллы. Проверьте подключение.';
+  }
 }
 
 async function markControllerResult(playerId, result) {
