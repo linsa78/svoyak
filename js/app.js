@@ -39,7 +39,7 @@ const QUESTIONS = {
 // Категории и вопросы второго раунда
 const ROUND2_CATEGORIES = [
   'Таро',
-  'Категория 2',
+  'Шлакоблокунь',
   'Категория 3',
   'Категория 4'
 ];
@@ -64,7 +64,12 @@ const ROUND2_QUESTIONS = {
   '0_4': {
     q: 'На карте изображена женщина в белом платье, которая спокойно держит пасть большого льва. Над её головой находится символ бесконечности, похожий на горизонтальную восьмёрку. Женщина не выглядит испуганной или напряжённой, а лев находится рядом с ней. На заднем плане видны зелёные холмы и горы. Назовите карту.',
     a: 'Сила.'
-  }
+  },
+  '1_0': { q: '', a: 'Леса', image: 'assets/shlakoblokun/lesa.jpg' },
+  '1_1': { q: '', a: 'Попугайка', image: 'assets/shlakoblokun/popugayka.jpg' },
+  '1_2': { q: '', a: 'Осало', image: 'assets/shlakoblokun/osalo.jpg' },
+  '1_3': { q: '', a: 'Верблюдо', image: 'assets/shlakoblokun/verblyudo.jpg' },
+  '1_4': { q: '', a: 'Кишмишка', image: 'assets/shlakoblokun/kishmishka.jpg' }
 };
 
 function getCategories(round) {
@@ -355,7 +360,19 @@ function handleState(state) {
     const ansEl = document.getElementById('q-answer');
     const questionSet = Number(state.round) === 2 ? ROUND2_QUESTIONS : QUESTIONS;
     const qa = questionSet[key] || { q: 'Вопрос', a: '—' };
-    if (textEl) textEl.textContent = qa.q;
+    const imageEl = document.getElementById('q-image');
+    if (qa.image && imageEl && Number(state.round) === 2 && key.startsWith('1_')) {
+      imageEl.onerror = function () {
+        imageEl.hidden = true;
+        if (textEl) { textEl.hidden = false; textEl.textContent = 'Не удалось загрузить изображение: ' + qa.image; }
+      };
+      imageEl.src = qa.image;
+      imageEl.hidden = false;
+      if (textEl) textEl.hidden = true;
+    } else {
+      if (imageEl) { imageEl.hidden = true; imageEl.removeAttribute('src'); }
+      if (textEl) { textEl.hidden = false; textEl.textContent = qa.q; }
+    }
     if (ansEl) ansEl.textContent = 'Ответ: ' + qa.a;
 
     if (state.buzzedBy) {
