@@ -5,10 +5,10 @@
 (function () {
   const logoQuestions = {
     '0_0': { q: '', a: 'ЛидерТранс', image: 'assets/logos/lidertrans.png' },
-    '0_1': { q: '', a: 'Семьсот дорог', image: 'assets/logos/700-dorog.png' },
-    '0_2': { q: '', a: 'ДЕЛКО', image: 'assets/logos/delko.png' },
+    '0_1': { q: '', a: 'Семьсот дорог', image: 'assets/logos/700-dorog.svg' },
+    '0_2': { q: '', a: 'ДЕЛКО', image: 'assets/logos/delko.svg' },
     '0_3': { q: '', a: 'Версан', image: 'assets/logos/versan.png' },
-    '0_4': { q: '', a: 'PSG', image: 'assets/logos/psg.png' }
+    '0_4': { q: '', a: 'PSG', image: 'assets/logos/psg.svg' }
   };
 
   CATEGORIES[0] = 'Дороги дальние';
