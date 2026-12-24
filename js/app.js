@@ -483,26 +483,49 @@ function handleState(state) {
     const image2El = document.getElementById('q-image-2');
     const finalVideo = document.getElementById('final-video');
     const finalVideoButton = document.getElementById('final-video-continue');
-    if (textEl) { textEl.textContent = item.q; textEl.hidden = item.type === 'image' || item.type === 'images' || item.type === 'video'; }
+    const firstImage = item.images?.[0];
+    const secondImage = item.images?.[1];
     if (imageEl) {
-      imageEl.onerror = () => {
+      imageEl.onload = null;
+      imageEl.onerror = null;
+      if (firstImage) {
+        imageEl.onerror = () => {
+          imageEl.hidden = true;
+          imageEl.style.display = 'none';
+          if (textEl) {
+            textEl.hidden = false;
+            textEl.textContent = 'Не удалось загрузить изображение: ' + firstImage;
+          }
+        };
+        imageEl.onload = () => { imageEl.hidden = false; imageEl.style.display = 'block'; };
+        imageEl.src = new URL(firstImage, document.baseURI).href;
+        imageEl.hidden = false;
+        imageEl.style.display = 'block';
+      } else {
+        imageEl.removeAttribute('src');
         imageEl.hidden = true;
-        if (textEl) {
-          textEl.hidden = false;
-          textEl.textContent = 'Не удалось загрузить изображение: ' + (item.images?.[0] || '');
-        }
-      };
-      imageEl.onload = () => { imageEl.hidden = false; imageEl.style.display = 'block'; };
-      imageEl.src = item.images?.[0] ? new URL(item.images[0], document.baseURI).href : '';
-      imageEl.hidden = !item.images?.[0];
-      imageEl.style.display = item.images?.[0] ? 'block' : 'none';
+        imageEl.style.display = 'none';
+      }
     }
     if (image2El) {
-      image2El.onerror = () => { image2El.hidden = true; };
-      image2El.onload = () => { image2El.hidden = false; image2El.style.display = 'block'; };
-      image2El.src = item.images?.[1] ? new URL(item.images[1], document.baseURI).href : '';
-      image2El.hidden = !item.images?.[1];
-      image2El.style.display = item.images?.[1] ? 'block' : 'none';
+      image2El.onload = null;
+      image2El.onerror = null;
+      if (secondImage) {
+        image2El.onerror = () => { image2El.hidden = true; image2El.style.display = 'none'; };
+        image2El.onload = () => { image2El.hidden = false; image2El.style.display = 'block'; };
+        image2El.src = new URL(secondImage, document.baseURI).href;
+        image2El.hidden = false;
+        image2El.style.display = 'block';
+      } else {
+        image2El.removeAttribute('src');
+        image2El.hidden = true;
+        image2El.style.display = 'none';
+      }
+    }
+    if (textEl) {
+      textEl.textContent = item.q || '';
+      textEl.hidden = item.type === 'image' || item.type === 'images' || item.type === 'video';
+      if (item.type === 'text') textEl.hidden = false;
     }
     if (finalVideo) {
       if (item.type === 'video') {
