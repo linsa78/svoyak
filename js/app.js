@@ -955,6 +955,7 @@ function startPlayer(room, name) {
 
   const btn = document.getElementById('buzz-btn');
   const feedback = document.getElementById('buzz-feedback');
+  const modifierDisplay = document.getElementById('modifier-display');
   const buzzArea = document.getElementById('buzz-area');
   const finalArea = document.getElementById('final-bet-area');
   const betForm = document.getElementById('bet-form');
@@ -1024,6 +1025,16 @@ function startPlayer(room, name) {
     // Обычная игра
     if (buzzArea) buzzArea.hidden = false;
     if (finalArea) finalArea.hidden = true;
+
+    const modifier = state.activeModifier
+      ? (ROUND_MODIFIERS[Number(state.round)] || []).find(item => item.id === state.activeModifier)
+      : null;
+    if (modifierDisplay) {
+      modifierDisplay.hidden = !(phase === 'question' && modifier && state.buzzedBy);
+      modifierDisplay.textContent = modifier && state.buzzedBy
+        ? modifier.title + '\n' + modifier.description
+        : '';
+    }
 
     const locked = state.lockedPlayers || [];
     if (state.phase !== 'question') {
