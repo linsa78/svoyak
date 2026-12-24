@@ -47,6 +47,9 @@
     const text = document.getElementById('q-text');
     if (!image || !text) return;
 
+    // Изображения второй категории второго раунда обрабатываются основной логикой app.js.
+    if (state.phase === 'question' && Number(state.round) === 2 && String(state.activeCell || '').startsWith('1_')) return;
+
     const question = state.phase === 'question' && Number(state.round) === 1
       ? logoQuestions[state.activeCell]
       : null;
