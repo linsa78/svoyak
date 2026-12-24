@@ -375,6 +375,30 @@ function handleState(state) {
     }
     if (ansEl) ansEl.textContent = 'Ответ: ' + qa.a;
 
+    const musicControls = document.getElementById('music-controls');
+    const audio = document.getElementById('question-audio');
+    const musicToggle = document.getElementById('music-toggle');
+    const musicStop = document.getElementById('music-stop');
+    const isMusicQuestion = Number(state.round) === 2 && key.startsWith('2_');
+    if (musicControls) musicControls.hidden = !isMusicQuestion;
+    if (audio && !isMusicQuestion) {
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.dataset.questionKey = '';
+      if (musicToggle) musicToggle.textContent = '▶ Воспроизвести';
+    } else if (audio && isMusicQuestion) {
+      const trackNumber = Number(key.split('_')[1]) + 1;
+      const source = `assets/uganda-melody/song${trackNumber}.mp3`;
+      if (audio.dataset.questionKey !== key) {
+        audio.pause();
+        audio.src = source;
+        audio.dataset.questionKey = key;
+        audio.currentTime = 0;
+        if (musicToggle) musicToggle.textContent = '▶ Воспроизвести';
+      }
+      if (musicToggle) musicToggle.textContent = audio.paused ? '▶ Воспроизвести' : '⏸ Пауза';
+    }
+
     if (state.buzzedBy) {
       const chip = document.querySelector(`.player-chip[data-id="${state.buzzedBy}"]`);
       if (chip) {
@@ -402,6 +426,12 @@ function handleState(state) {
     if (buzzStatus) buzzStatus.textContent = 'Отвечают вслух';
   } else {
     overlay.hidden = true;
+    const audio = document.getElementById('question-audio');
+    const musicControls = document.getElementById('music-controls');
+    const musicToggle = document.getElementById('music-toggle');
+    if (audio) { audio.pause(); audio.removeAttribute('src'); audio.dataset.questionKey = ''; }
+    if (musicControls) musicControls.hidden = true;
+    if (musicToggle) musicToggle.textContent = '▶ Воспроизвести';
     const ansEl = document.getElementById('q-answer');
     if (ansEl) ansEl.hidden = true;
   }
