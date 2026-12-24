@@ -17,6 +17,13 @@
     .controller-meta { color:#c08080; font-size:.95rem; margin-top:4px; }
     .controller-actions { display:flex; gap:8px; }
     .controller-actions .btn { min-width:105px; }
+    .score-tools { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+    .score-tools input { width:112px; min-width:90px; padding:10px; border-radius:8px; border:1px solid #7a4444; background:#160909; color:#fff; font-size:1rem; }
+    .score-tools .btn { min-width:0; padding:10px 14px; }
+    .controller-row { align-items:flex-start; }
+    .controller-main { flex:1; min-width:180px; }
+    .controller-actions { flex-wrap:wrap; }
+    .controller-section-title { color:#f5d76e; margin:24px 0 10px; font-size:1.15rem; }
     .controller-done { color:#2ecc71; font-weight:700; }
     .controller-wrong { color:#e74c3c; font-weight:700; }
     @media(max-width:520px) { body.controller { padding:14px; } .controller-row { align-items:flex-start; } .controller-actions { width:100%; } .controller-actions .btn { flex:1; } }
@@ -30,6 +37,7 @@
     </div>
     <div id="controller-status" class="controller-status">Подключаемся к игре…</div>
     <div id="controller-question" class="controller-answer"></div>
+    <h2 class="controller-section-title">Счёт игроков</h2>
     <div id="controller-players"></div>
   </main>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
