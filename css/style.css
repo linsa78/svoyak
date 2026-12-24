@@ -636,3 +636,23 @@ header {
     padding: 0;
   }
 }
+
+/* Управление музыкой в категории «Уганда мелодию» */
+.music-controls {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}
+.music-controls[hidden] { display: none !important; }
+.music-controls .btn { min-width: 170px; }
+#question-audio { display: none; }
+@media (max-width: 600px) {
+  .music-controls { bottom: 16px; width: 100%; padding: 0 12px; }
+  .music-controls .btn { min-width: 0; padding: 12px 14px; }
+}
