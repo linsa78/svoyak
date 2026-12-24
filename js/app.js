@@ -421,7 +421,7 @@ function handleState(state) {
       image2El.onerror = null;
       image2El.removeAttribute('src');
     }
-    if (qa.image && imageEl && Number(state.round) === 2 && key.startsWith('1_')) {
+    if (qa.image && imageEl && ((Number(state.round) === 2 && key.startsWith('1_')) || (Number(state.round) === 1 && key.startsWith('0_')))) {
       imageEl.onerror = function () {
         imageEl.hidden = true;
         if (textEl) { textEl.hidden = false; textEl.textContent = 'Не удалось загрузить изображение: ' + qa.image; }
