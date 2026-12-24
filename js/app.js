@@ -392,7 +392,7 @@ function renderBoard(board, state) {
     } else {
       dom.classList.remove('used');
       const [, vi] = key.split('_').map(Number);
-      dom.textContent = cell.modifier ? 'МОДИФИКАТОР' : (values[vi] || cell.value);
+      dom.textContent = values[vi] || cell.value;
     }
     if (key === activeKey && state.phase === 'question') {
       dom.classList.add('active');
