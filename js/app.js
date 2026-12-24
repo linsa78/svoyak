@@ -409,12 +409,14 @@ function handleState(state) {
     // Сбрасываем изображения предыдущего вопроса, чтобы они не оставались в следующей категории.
     if (imageEl) {
       imageEl.hidden = true;
+      imageEl.style.display = 'none';
       imageEl.onload = null;
       imageEl.onerror = null;
       imageEl.removeAttribute('src');
     }
     if (image2El) {
       image2El.hidden = true;
+      image2El.style.display = 'none';
       image2El.onload = null;
       image2El.onerror = null;
       image2El.removeAttribute('src');
@@ -426,9 +428,10 @@ function handleState(state) {
       };
       imageEl.src = qa.image;
       imageEl.hidden = false;
+      imageEl.style.display = 'block';
       if (textEl) textEl.hidden = true;
     } else {
-      if (imageEl) { imageEl.hidden = true; imageEl.removeAttribute('src'); }
+      if (imageEl) { imageEl.hidden = true; imageEl.style.display = 'none'; imageEl.removeAttribute('src'); }
       if (textEl) { textEl.hidden = false; textEl.textContent = qa.q; }
     }
     if (ansEl) ansEl.textContent = 'Ответ: ' + qa.a;
@@ -489,15 +492,17 @@ function handleState(state) {
           textEl.textContent = 'Не удалось загрузить изображение: ' + (item.images?.[0] || '');
         }
       };
-      imageEl.onload = () => { imageEl.hidden = false; };
+      imageEl.onload = () => { imageEl.hidden = false; imageEl.style.display = 'block'; };
       imageEl.src = item.images?.[0] ? new URL(item.images[0], document.baseURI).href : '';
       imageEl.hidden = !item.images?.[0];
+      imageEl.style.display = item.images?.[0] ? 'block' : 'none';
     }
     if (image2El) {
       image2El.onerror = () => { image2El.hidden = true; };
-      image2El.onload = () => { image2El.hidden = false; };
+      image2El.onload = () => { image2El.hidden = false; image2El.style.display = 'block'; };
       image2El.src = item.images?.[1] ? new URL(item.images[1], document.baseURI).href : '';
       image2El.hidden = !item.images?.[1];
+      image2El.style.display = item.images?.[1] ? 'block' : 'none';
     }
     if (finalVideo) {
       if (item.type === 'video') {
