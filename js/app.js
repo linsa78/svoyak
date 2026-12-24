@@ -1,7 +1,7 @@
 const CATEGORIES = [
   'Категория 1',
   'Категория 2',
-  'Категория 3',
+  'Уганда мелодию',
   'Категория 4'
 ];
 
@@ -69,7 +69,12 @@ const ROUND2_QUESTIONS = {
   '1_1': { q: '', a: 'Попугайка', image: 'assets/shlakoblokun/popugayka.jpg' },
   '1_2': { q: '', a: 'Осало', image: 'assets/shlakoblokun/osalo.jpg' },
   '1_3': { q: '', a: 'Верблюдо', image: 'assets/shlakoblokun/verblyudo.jpg' },
-  '1_4': { q: '', a: 'Кишмишка', image: 'assets/shlakoblokun/kishmishka.jpg' }
+  '1_4': { q: '', a: 'Кишмишка', image: 'assets/shlakoblokun/kishmishka.jpg' },
+  '2_0': { q: '', a: '«Наследство» — Icegergert' },
+  '2_1': { q: '', a: '«Нравится жить» — Мэри Коайбер' },
+  '2_2': { q: '', a: '«Юность» — Дабро' },
+  '2_3': { q: '', a: '«На заре» — Баста' },
+  '2_4': { q: '', a: 'APT. — ROSÉ и Bruno Mars' }
 };
 
 function getCategories(round) {
