@@ -47,8 +47,8 @@ const QUESTIONS = {
 const ROUND2_CATEGORIES = [
   'Таро',
   'Шлакоблокунь',
-  'Уганда мелодию',
-  'Угадай мелодию'
+  'Угадай мелодию',
+  'Необычные факты'
 ];
 
 const ROUND2_QUESTIONS = {
@@ -468,13 +468,21 @@ function handleState(state) {
     const finalVideoButton = document.getElementById('final-video-continue');
     if (textEl) { textEl.textContent = item.q; textEl.hidden = item.type === 'image' || item.type === 'images' || item.type === 'video'; }
     if (imageEl) {
-      imageEl.onerror = () => { imageEl.hidden = true; };
-      imageEl.src = item.images?.[0] || '';
+      imageEl.onerror = () => {
+        imageEl.hidden = true;
+        if (textEl) {
+          textEl.hidden = false;
+          textEl.textContent = 'Не удалось загрузить изображение: ' + (item.images?.[0] || '');
+        }
+      };
+      imageEl.onload = () => { imageEl.hidden = false; };
+      imageEl.src = item.images?.[0] ? new URL(item.images[0], document.baseURI).href : '';
       imageEl.hidden = !item.images?.[0];
     }
     if (image2El) {
       image2El.onerror = () => { image2El.hidden = true; };
-      image2El.src = item.images?.[1] || '';
+      image2El.onload = () => { image2El.hidden = false; };
+      image2El.src = item.images?.[1] ? new URL(item.images[1], document.baseURI).href : '';
       image2El.hidden = !item.images?.[1];
     }
     if (finalVideo) {
