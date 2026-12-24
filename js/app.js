@@ -258,6 +258,33 @@ function startHost(room) {
   if (btnR2) btnR2.onclick = () => goToRound(2);
   if (btnF) btnF.onclick = () => goToFinal();
 
+  const audio = document.getElementById('question-audio');
+  const musicToggle = document.getElementById('music-toggle');
+  const musicStop = document.getElementById('music-stop');
+  if (musicToggle && audio) musicToggle.onclick = async () => {
+    if (!audio.src) return;
+    if (audio.paused) {
+      try {
+        await audio.play();
+        musicToggle.textContent = '⏸ Пауза';
+      } catch (e) {
+        musicToggle.textContent = '▶ Повторить';
+        console.error('Не удалось воспроизвести аудио:', e);
+      }
+    } else {
+      audio.pause();
+      musicToggle.textContent = '▶ Продолжить';
+    }
+  };
+  if (musicStop && audio) musicStop.onclick = () => {
+    audio.pause();
+    audio.currentTime = 0;
+    if (musicToggle) musicToggle.textContent = '▶ Воспроизвести';
+  };
+  if (audio) audio.onended = () => {
+    if (musicToggle) musicToggle.textContent = '▶ Воспроизвести';
+  };
+
   const btnShowQ = document.getElementById('btn-show-final-q');
   if (btnShowQ) btnShowQ.onclick = () => showFinalQuestion();
 
