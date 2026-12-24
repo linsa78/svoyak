@@ -93,12 +93,12 @@ function getCategories(round) {
   return Number(round) === 2 ? ROUND2_CATEGORIES : CATEGORIES;
 }
 
-// Вопросы финала (по одной на категорию)
-const FINAL_QUESTIONS = {
-  0: { q: 'Какой город был столицей Российской империи?', a: 'Санкт-Петербург' },
-  1: { q: 'Сколько хромосом у человека?', a: '46' },
-  2: { q: 'Кто написал «Войну и мир»?', a: 'Лев Толстой' },
-  3: { q: 'В каком году человек впервые вышел в космос?', a: '1961' }
+// Материалы финала. Для первых двух категорий используются загруженные изображения.
+const FINAL_CONTENT = {
+  0: { type: 'image', images: ['assets/final/ya-karta/cuba.jpg'], q: 'Какая страна выделена на карте?', a: 'Куба' },
+  1: { type: 'images', images: ['assets/final/ii/ai.jpg', 'assets/final/ii/real.jpg'], q: 'Перед вами две фотографии. Какая из них создана искусственным интеллектом?', a: 'Первая фотография (ai.jpg) создана ИИ, вторая (real.jpg) — настоящая.' },
+  2: { type: 'text', q: 'Материал для категории «Что было дальше?» ещё не добавлен.', a: '' },
+  3: { type: 'text', q: 'Изображение для категории «Обман зрения» ещё не добавлено.', a: '' }
 };
 
 let audioCtx = null;
@@ -459,14 +459,28 @@ function handleState(state) {
   } else if (state.phase === 'final_question') {
     overlay.hidden = false;
     const ci = state.finalCategory ?? 0;
-    const qa = FINAL_QUESTIONS[ci] || { q: 'Финальный вопрос', a: '—' };
+    const item = FINAL_CONTENT[ci] || { type: 'text', q: 'Материал финала не найден.', a: '' };
     const textEl = document.getElementById('q-text');
     const ansEl = document.getElementById('q-answer');
-    if (textEl) textEl.textContent = qa.q;
+    const imageEl = document.getElementById('q-image');
+    const image2El = document.getElementById('q-image-2');
+    if (textEl) { textEl.textContent = item.q; textEl.hidden = item.type === 'image' || item.type === 'images'; }
+    if (imageEl) {
+      imageEl.onerror = () => { imageEl.hidden = true; };
+      imageEl.src = item.images?.[0] || '';
+      imageEl.hidden = !item.images?.[0];
+    }
+    if (image2El) {
+      image2El.onerror = () => { image2El.hidden = true; };
+      image2El.src = item.images?.[1] || '';
+      image2El.hidden = !item.images?.[1];
+    }
     if (ansEl) {
-      ansEl.textContent = 'Ответ: ' + qa.a;
+      ansEl.textContent = item.a ? 'Ответ: ' + item.a : '';
       ansEl.hidden = true;
     }
+    const musicControls = document.getElementById('music-controls');
+    if (musicControls) musicControls.hidden = true;
     if (buzzStatus) buzzStatus.textContent = 'Отвечают вслух';
   } else {
     overlay.hidden = true;
