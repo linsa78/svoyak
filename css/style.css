@@ -420,10 +420,15 @@ header {
 }
 
 .question-fullscreen .q-text {
-  font-size: clamp(2rem, 5vw, 3.5rem);
+  width: min(100%, 1100px);
+  max-width: 1100px;
+  max-height: 82vh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  padding: 24px;
+  font-size: clamp(1.15rem, 2.2vw, 2rem);
   font-weight: 600;
-  line-height: 1.35;
-  max-width: 900px;
+  line-height: 1.4;
   color: #fff;
   text-shadow: 0 2px 20px rgba(0,0,0,0.5);
 }
