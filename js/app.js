@@ -144,6 +144,34 @@ function generateRoomCode() {
 function getValues(round) {
   return ROUND_VALUES[round] || ROUND_VALUES[1];
 }
+
+const ROUND_MODIFIERS = {
+  1: [
+    { id: 'minus1000', title: '−1000 баллов', description: 'Игрок теряет 1000 баллов.' },
+    { id: 'reverse', title: 'Смена знака', description: 'Все текущие баллы игрока меняют знак.' }
+  ],
+  2: [
+    { id: 'plus1000', title: '+1000 баллов', description: 'Игрок получает 1000 баллов.' },
+    { id: 'steal', title: 'Кража баллов', description: 'Выбери соперника и забери у него до 1000 баллов.' }
+  ]
+};
+
+function createRoundBoard(round) {
+  const values = getValues(round);
+  const board = {};
+  CATEGORIES.forEach((_, ci) => {
+    values.forEach((val, vi) => {
+      board[`${ci}_${vi}`] = { used: false, value: val };
+    });
+  });
+  const available = Object.keys(board);
+  [...(ROUND_MODIFIERS[round] || [])].forEach(modifier => {
+    const index = Math.floor(Math.random() * available.length);
+    const key = available.splice(index, 1)[0];
+    board[key].modifier = modifier.id;
+  });
+  return board;
+}
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({
     '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;'
@@ -157,13 +185,7 @@ async function createGame() {
   try {
     if (typeof db === 'undefined' || !db) throw new Error('Firebase не загрузился');
     const room = generateRoomCode();
-    const values = getValues(1);
-    const board = {};
-    CATEGORIES.forEach((_, ci) => {
-      values.forEach((val, vi) => {
-        board[`${ci}_${vi}`] = { used: false, value: val };
-      });
-    });
+    const board = createRoundBoard(1);
     const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('Таймаут')), 12000));
     const write = db.ref('rooms/' + room).set({
       created: Date.now(),
@@ -370,7 +392,7 @@ function renderBoard(board, state) {
     } else {
       dom.classList.remove('used');
       const [, vi] = key.split('_').map(Number);
-      if (!dom.textContent) dom.textContent = values[vi] || cell.value;
+      dom.textContent = cell.modifier ? 'МОДИФИКАТОР' : (values[vi] || cell.value);
     }
     if (key === activeKey && state.phase === 'question') {
       dom.classList.add('active');
@@ -404,6 +426,10 @@ function handleState(state) {
     const ansEl = document.getElementById('q-answer');
     const questionSet = Number(state.round) === 2 ? ROUND2_QUESTIONS : QUESTIONS;
     const qa = questionSet[key] || { q: 'Вопрос', a: '—' };
+    const modifierId = state.activeModifier || null;
+    const modifier = modifierId
+      ? (ROUND_MODIFIERS[Number(state.round)] || []).find(item => item.id === modifierId)
+      : null;
     const imageEl = document.getElementById('q-image');
     const image2El = document.getElementById('q-image-2');
     // Сбрасываем изображения предыдущего вопроса, чтобы они не оставались в следующей категории.
@@ -432,9 +458,17 @@ function handleState(state) {
       if (textEl) textEl.hidden = true;
     } else {
       if (imageEl) { imageEl.hidden = true; imageEl.style.display = 'none'; imageEl.removeAttribute('src'); }
-      if (textEl) { textEl.hidden = false; textEl.textContent = qa.q; }
+      if (textEl) {
+        textEl.hidden = false;
+        textEl.textContent = modifier
+          ? (state.buzzedBy ? modifier.title + '\n' + modifier.description : 'МОДИФИКАТОР')
+          : qa.q;
+      }
     }
-    if (ansEl) ansEl.textContent = 'Ответ: ' + qa.a;
+    if (ansEl) {
+      ansEl.textContent = modifier ? 'Нажми Enter, чтобы применить модификатор.' : 'Ответ: ' + qa.a;
+      ansEl.hidden = !modifier || !state.buzzedBy;
+    }
 
     const musicControls = document.getElementById('music-controls');
     const audio = document.getElementById('question-audio');
@@ -752,9 +786,11 @@ async function openCell(ci, vi) {
   try {
     const snap = await db.ref(`rooms/${hostRoom}/board/${key}`).once('value');
     if (snap.val()?.used) return;
+    const cell = snap.val() || {};
     await db.ref(`rooms/${hostRoom}/state`).update({
       phase: 'question',
       activeCell: key,
+      activeModifier: cell.modifier || null,
       buzzedBy: null,
       buzzLocked: false,
       lockedPlayers: []
@@ -769,6 +805,11 @@ async function awardPoints(sign) {
   try {
     const state = (await db.ref(`rooms/${hostRoom}/state`).once('value')).val();
     if (!state?.buzzedBy || state.phase !== 'question') return;
+    if (state.activeModifier) {
+      if (sign < 0) return;
+      await applyModifier(state);
+      return;
+    }
     const playerId = state.buzzedBy;
     const playerRef = db.ref(`rooms/${hostRoom}/players/${playerId}/score`);
     const score = (await playerRef.once('value')).val() || 0;
@@ -790,6 +831,42 @@ async function awardPoints(sign) {
   } catch (e) {
     console.error('awardPoints', e);
   }
+}
+
+async function applyModifier(state) {
+  const playerId = state.buzzedBy;
+  const playerRef = db.ref(`rooms/${hostRoom}/players/${playerId}`);
+  const playerSnap = await playerRef.once('value');
+  const player = playerSnap.val();
+  if (!player) return;
+
+  if (state.activeModifier === 'plus1000') {
+    await playerRef.child('score').set((player.score || 0) + 1000);
+  } else if (state.activeModifier === 'minus1000') {
+    await playerRef.child('score').set((player.score || 0) - 1000);
+  } else if (state.activeModifier === 'reverse') {
+    await playerRef.child('score').set(-1 * (player.score || 0));
+  } else if (state.activeModifier === 'steal') {
+    const opponents = Object.entries(lastPlayers).filter(([id]) => id !== playerId);
+    if (!opponents.length) {
+      alert('Нет соперников, у которых можно украсть баллы.');
+      return;
+    }
+    const choices = opponents.map(([id, p], i) => `${i + 1}. ${p.name} — ${p.score || 0} баллов`).join('\n');
+    const answer = prompt('У кого украсть до 1000 баллов? Введи номер игрока:\n' + choices);
+    const choice = Number(answer) - 1;
+    if (answer === null || !Number.isInteger(choice) || choice < 0 || choice >= opponents.length) return;
+    const [targetId, target] = opponents[choice];
+    const stolen = Math.min(1000, Math.max(0, target.score || 0));
+    if (stolen > 0) {
+      await db.ref(`rooms/${hostRoom}/players/${targetId}/score`).set((target.score || 0) - stolen);
+      await playerRef.child('score').set((player.score || 0) + stolen);
+    }
+  }
+
+  playCorrect();
+  await db.ref(`rooms/${hostRoom}/board/${state.activeCell}/used`).set(true);
+  closeQuestion();
 }
 
 async function resetBuzz() {
@@ -828,13 +905,7 @@ function closeQuestion() {
 async function goToRound(round) {
   if (!hostRoom) return;
   if (!confirm('Перейти ко 2 раунду?')) return;
-  const values = getValues(round);
-  const board = {};
-  CATEGORIES.forEach((_, ci) => {
-    values.forEach((val, vi) => {
-      board[`${ci}_${vi}`] = { used: false, value: val };
-    });
-  });
+  const board = createRoundBoard(round);
   await db.ref('rooms/' + hostRoom).update({
     board,
     state: {
