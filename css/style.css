@@ -662,3 +662,23 @@ header {
 /* Два изображения в финальной категории «ИИ» */
 #question-overlay .q-image-secondary { margin-top: 12px; }
 #question-overlay .q-image { max-width: min(46vw, 680px); max-height: 62vh; object-fit: contain; }
+
+
+/* Видео финальной категории «Что было дальше?» */
+.question-fullscreen .final-video {
+  width: 100vw;
+  height: 100vh;
+  object-fit: contain;
+  background: #000;
+}
+.question-fullscreen .final-video[hidden],
+.final-video-continue[hidden] { display: none !important; }
+.final-video-continue {
+  position: absolute;
+  z-index: 8;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 220px;
+  box-shadow: 0 4px 20px rgba(0,0,0,.5);
+}
