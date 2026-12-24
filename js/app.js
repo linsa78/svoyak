@@ -616,7 +616,7 @@ function renderFinalHost(state, players) {
   const btnController = document.getElementById('btn-final-controller');
   const overlay = document.getElementById('question-overlay');
 
-  if (btnController) btnController.hidden = state.phase !== 'final_question';
+  if (btnController) btnController.hidden = false;
 
   if (state.phase === 'final_pick') {
     // Выбор категории
