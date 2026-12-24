@@ -405,6 +405,20 @@ function handleState(state) {
     const questionSet = Number(state.round) === 2 ? ROUND2_QUESTIONS : QUESTIONS;
     const qa = questionSet[key] || { q: 'Вопрос', a: '—' };
     const imageEl = document.getElementById('q-image');
+    const image2El = document.getElementById('q-image-2');
+    // Сбрасываем изображения предыдущего вопроса, чтобы они не оставались в следующей категории.
+    if (imageEl) {
+      imageEl.hidden = true;
+      imageEl.onload = null;
+      imageEl.onerror = null;
+      imageEl.removeAttribute('src');
+    }
+    if (image2El) {
+      image2El.hidden = true;
+      image2El.onload = null;
+      image2El.onerror = null;
+      image2El.removeAttribute('src');
+    }
     if (qa.image && imageEl && Number(state.round) === 2 && key.startsWith('1_')) {
       imageEl.onerror = function () {
         imageEl.hidden = true;
