@@ -488,8 +488,13 @@ function handleState(state) {
           finalVideo.currentTime = 0;
           if (finalVideoButton) {
             finalVideoButton.textContent = '▶ Запустить видео';
-            finalVideoButton.hidden = false;
+            finalVideoButton.hidden = true;
           }
+          // Видео начинается автоматически при открытии финального вопроса.
+          finalVideo.play().catch(err => {
+            console.error('Не удалось автоматически запустить видео:', err);
+            if (finalVideoButton) finalVideoButton.hidden = false;
+          });
         }
         finalVideo.ontimeupdate = () => {
           if (item.pauseAt && finalVideo.currentTime >= item.pauseAt && finalVideo.dataset.cutReached !== '1') {
