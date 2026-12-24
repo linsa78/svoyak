@@ -47,7 +47,7 @@
     const text = document.getElementById('q-text');
     if (!image || !text) return;
 
-    const question = state.phase === 'question'
+    const question = state.phase === 'question' && Number(state.round) === 1
       ? logoQuestions[state.activeCell]
       : null;
 
