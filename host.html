@@ -82,13 +82,7 @@
         } else if (e.key === 'a' || e.key === 'A' || e.key === 'ф' || e.key === 'Ф') {
           e.preventDefault();
           const ans = document.getElementById('q-answer');
-          const image = document.getElementById('q-image');
-          if (ans) {
-            ans.hidden = !ans.hidden;
-            // В категории с фотографиями убираем изображение на время показа ответа,
-            // чтобы ответ не оказался за пределами экрана.
-            if (image && image.getAttribute('src')) image.hidden = !ans.hidden;
-          }
+          if (ans) ans.hidden = !ans.hidden;
         }
       });
     }
