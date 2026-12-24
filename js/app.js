@@ -5,6 +5,13 @@ const CATEGORIES = [
   'Категория 4'
 ];
 
+const FINAL_CATEGORIES = [
+  'Я карта',
+  'ИИ',
+  'Что было дальше?',
+  'Обман зрения'
+];
+
 const ROUND_VALUES = {
   1: [100, 200, 300, 400, 500],
   2: [500, 700, 1000, 1200, 1500]
@@ -499,7 +506,7 @@ function renderFinalHost(state, players) {
       board.innerHTML = '';
       board.className = 'board final-cats';
       board.dataset.round = 'final';
-      CATEGORIES.forEach((cat, ci) => {
+      FINAL_CATEGORIES.forEach((cat, ci) => {
         const cell = document.createElement('div');
         cell.className = 'final-cat-cell';
         cell.textContent = cat;
@@ -512,7 +519,7 @@ function renderFinalHost(state, players) {
   } else if (state.phase === 'final_betting') {
     if (wrap) wrap.style.display = 'none';
     if (panel) panel.hidden = false;
-    if (title) title.textContent = 'ФИНАЛ — ' + (CATEGORIES[state.finalCategory] || '');
+    if (title) title.textContent = 'ФИНАЛ — ' + (FINAL_CATEGORIES[state.finalCategory] || '');
     if (overlay) overlay.hidden = true;
 
     const entries = Object.entries(players).sort((a, b) => a[1].joined - b[1].joined);
