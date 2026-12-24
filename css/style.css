@@ -659,9 +659,20 @@ header {
 }
 
 
-/* Два изображения в финальной категории «ИИ» */
-#question-overlay .q-image-secondary { margin-top: 12px; }
-#question-overlay .q-image { max-width: min(46vw, 680px); max-height: 62vh; object-fit: contain; }
+/* Изображения финала: карта крупно, фотографии ИИ рядом */
+#question-overlay .q-image {
+  display: block;
+  width: min(90vw, 1100px);
+  max-width: 90vw;
+  max-height: 78vh;
+  object-fit: contain;
+}
+#question-overlay .q-image-secondary {
+  width: min(44vw, 680px);
+  max-width: 44vw;
+  max-height: 62vh;
+  margin-top: 12px;
+}
 
 
 /* Видео финальной категории «Что было дальше?» */
