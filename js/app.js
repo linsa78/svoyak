@@ -368,7 +368,7 @@ function handleState(state) {
     const textEl = document.getElementById('q-text');
     const ansEl = document.getElementById('q-answer');
     const questionSet = Number(state.round) === 2 ? ROUND2_QUESTIONS : QUESTIONS;
-    const qa = questionSet[key] || { q: 'Вопрос', a: '—' };
+    const qa = questionSet[key] || { q: '', a: '' };
     const modifierId = state.activeModifier || null;
     const modifier = modifierId
       ? (ROUND_MODIFIERS[Number(state.round)] || []).find(item => item.id === modifierId)
@@ -417,7 +417,7 @@ function handleState(state) {
     const audio = document.getElementById('question-audio');
     const musicToggle = document.getElementById('music-toggle');
     const musicStop = document.getElementById('music-stop');
-    const isMusicQuestion = Number(state.round) === 2 && key.startsWith('2_');
+    const isMusicQuestion = Number(state.round) === 2 && key.startsWith('2_') && Boolean(questionSet[key]);
     if (musicControls) musicControls.hidden = !isMusicQuestion;
     if (audio && !isMusicQuestion) {
       audio.pause();
