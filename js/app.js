@@ -396,12 +396,22 @@ function handleState(state) {
         memeVideo.dataset.questionKey = key;
         memeVideo.currentTime = 0;
       }
-      memeVideoButton.hidden = !state.buzzedBy;
-      memeVideoButton.textContent = '▶ Включить видео';
+      // Кнопка всегда видна на вопросе-меме; активируется после нажатия игрока.
+      memeVideoButton.hidden = false;
+      memeVideoButton.disabled = !state.buzzedBy;
+      memeVideoButton.textContent = state.buzzedBy
+        ? '▶ Включить видео'
+        : 'Ожидаем ответ игрока…';
       memeVideoButton.onclick = () => {
+        if (!state.buzzedBy) return;
         memeVideo.currentTime = 0;
-        memeVideo.play().catch(err => console.error('Не удалось запустить видео:', err));
-        memeVideoButton.hidden = true;
+        memeVideo.play().then(() => {
+          memeVideoButton.hidden = true;
+        }).catch(err => {
+          console.error('Не удалось запустить видео:', err);
+          memeVideoButton.textContent = '▶ Повторить запуск';
+          memeVideoButton.disabled = false;
+        });
       };
     } else if (memeVideo) {
       memeVideo.pause();
