@@ -392,9 +392,24 @@ function handleState(state) {
       memeVideo.hidden = false;
       if (memeVideo.dataset.questionKey !== key) {
         memeVideo.pause();
-        memeVideo.src = source;
         memeVideo.dataset.questionKey = key;
-        memeVideo.currentTime = 0;
+        memeVideo.onloadeddata = () => {
+          // Декодируем и показываем первый кадр, не запуская ролик.
+          try {
+            memeVideo.currentTime = Math.min(0.1, memeVideo.duration || 0.1);
+          } catch (e) {
+            console.warn('Не удалось показать первый кадр видео:', e);
+          }
+          memeVideo.pause();
+        };
+        memeVideo.onseeked = () => memeVideo.pause();
+        memeVideo.onerror = () => console.error(
+          'Не удалось загрузить видео-мем:',
+          source,
+          memeVideo.error
+        );
+        memeVideo.src = source;
+        memeVideo.load();
       }
       // Кнопка всегда видна на вопросе-меме; активируется после нажатия игрока.
       memeVideoButton.hidden = false;
