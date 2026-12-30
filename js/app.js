@@ -381,11 +381,11 @@ function handleState(state) {
     const memeVideoButton = document.getElementById('meme-video-play');
     const isMemeQuestion = Number(state.round) === 1 && key.startsWith('0_');
     const memeFiles = [
-      'assets/memes/novogodniy_video.mp4',
-      'assets/memes/novogodniy_video_2.mp4',
-      'assets/memes/novogodniy_video_3.mp4',
-      'assets/memes/novogodniy_video_4.mp4',
-      'assets/memes/novogodniy_video_5.mp4'
+      'assets/memes/meme-100.mp4',
+      'assets/memes/meme-200.mp4',
+      'assets/memes/meme-300.mp4',
+      'assets/memes/meme-400.mp4',
+      'assets/memes/meme-500.mp4'
     ];
     if (memeVideo && isMemeQuestion) {
       const source = memeFiles[vi];
