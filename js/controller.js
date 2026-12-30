@@ -10,6 +10,22 @@ const controllerRoom = controllerParams.get('room');
 const statusEl = document.getElementById('controller-status');
 const playersEl = document.getElementById('controller-players');
 const questionEl = document.getElementById('controller-question');
+const playersPanel = document.getElementById('panel-players');
+const answersPanel = document.getElementById('panel-answers');
+const playersTab = document.getElementById('tab-players');
+const answersTab = document.getElementById('tab-answers');
+
+function setControllerTab(tab) {
+  const showAnswers = tab === 'answers';
+  playersPanel.hidden = showAnswers;
+  answersPanel.hidden = !showAnswers;
+  playersTab.classList.toggle('active', !showAnswers);
+  answersTab.classList.toggle('active', showAnswers);
+  playersTab.setAttribute('aria-selected', String(!showAnswers));
+  answersTab.setAttribute('aria-selected', String(showAnswers));
+}
+playersTab.onclick = () => setControllerTab('players');
+answersTab.onclick = () => setControllerTab('answers');
 
 function controllerEscape(value) {
   return String(value).replace(/[&<>"']/g, ch => ({
@@ -36,13 +52,18 @@ if (!controllerRoom) {
       if (state.phase === 'final_question') {
         statusEl.textContent = 'Финал: отметьте ответы игроков. Здесь же можно вручную менять баллы.';
         const qa = CONTROLLER_FINAL_QUESTIONS[state.finalCategory ?? 0];
-        questionEl.textContent = qa ? 'Ответ для ведущего: ' + qa.a : '';
+        questionEl.innerHTML = qa ? '<div class="controller-qa-card"><div class="controller-qa-label">ВОПРОС</div><div class="controller-qa-text">' + controllerEscape(qa.q) + '</div><div class="controller-qa-label">ПРАВИЛЬНЫЙ ОТВЕТ</div><div class="controller-qa-text controller-qa-answer">' + controllerEscape(qa.a) + '</div></div>' : '';
       } else if (state.phase === 'final_done') {
         statusEl.textContent = 'Финал завершён. Можно проверить и при необходимости исправить итоговые баллы.';
-        questionEl.textContent = '';
+        questionEl.textContent = 'Финал завершён.';
+      } else if (state.phase === 'question') {
+        statusEl.textContent = 'Игра идёт. Вкладка «Вопрос и ответы» видна только ведущему.';
+        const q = state.activeQuestion || 'Для этого вопроса текст пока не добавлен.';
+        const a = state.activeAnswer || 'Ответ пока не добавлен.';
+        questionEl.innerHTML = '<div class="controller-qa-card"><div class="controller-qa-label">ВОПРОС</div><div class="controller-qa-text">' + controllerEscape(q) + '</div><div class="controller-qa-label">ПРАВИЛЬНЫЙ ОТВЕТ</div><div class="controller-qa-text controller-qa-answer">' + controllerEscape(a) + '</div></div>';
       } else {
         statusEl.textContent = 'Пульт активен. Баллы можно менять в любой момент игры.';
-        questionEl.textContent = '';
+        questionEl.textContent = 'Сейчас вопрос не открыт.';
       }
       renderControllerPlayers(players, state.phase);
     });
