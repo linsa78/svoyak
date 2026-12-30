@@ -878,13 +878,27 @@ function closeQuestion() {
       forceClosed = false;
       return;
     }
-    return db.ref(`rooms/${hostRoom}/state`).update({
-      phase: 'board',
-      activeCell: null,
-      buzzedBy: null,
-      buzzLocked: false,
-      lockedPlayers: []
-    });
+    const activeCell = state.activeCell;
+    const updates = {
+      'state/phase': 'board',
+      'state/activeCell': null,
+      'state/buzzedBy': null,
+      'state/buzzLocked': false,
+      'state/lockedPlayers': []
+    };
+    // Закрытый вопрос считается использованным и больше не открывается.
+    if (activeCell) updates[`board/${activeCell}/used`] = true;
+    const memeVideo = document.getElementById('meme-video');
+    const memeVideoButton = document.getElementById('meme-video-play');
+    if (memeVideo) {
+      memeVideo.pause();
+      memeVideo.currentTime = 0;
+      memeVideo.hidden = true;
+      memeVideo.removeAttribute('src');
+      memeVideo.dataset.questionKey = '';
+    }
+    if (memeVideoButton) memeVideoButton.hidden = true;
+    return db.ref(`rooms/${hostRoom}`).update(updates);
   }).then(() => { forceClosed = false; }).catch(e => console.error(e));
 }
 
