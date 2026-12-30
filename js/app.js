@@ -377,6 +377,40 @@ function handleState(state) {
       : null;
     const imageEl = document.getElementById('q-image');
     const image2El = document.getElementById('q-image-2');
+    const memeVideo = document.getElementById('meme-video');
+    const memeVideoButton = document.getElementById('meme-video-play');
+    const isMemeQuestion = Number(state.round) === 1 && key.startsWith('0_');
+    const memeFiles = [
+      'assets/memes/novogodniy_video.mp4',
+      'assets/memes/novogodniy_video_2.mp4',
+      'assets/memes/novogodniy_video_3.mp4',
+      'assets/memes/novogodniy_video_4.mp4',
+      'assets/memes/novogodniy_video_5.mp4'
+    ];
+    if (memeVideo && isMemeQuestion) {
+      const source = memeFiles[vi];
+      memeVideo.hidden = false;
+      if (memeVideo.dataset.questionKey !== key) {
+        memeVideo.pause();
+        memeVideo.src = source;
+        memeVideo.dataset.questionKey = key;
+        memeVideo.currentTime = 0;
+      }
+      memeVideoButton.hidden = !state.buzzedBy;
+      memeVideoButton.textContent = '▶ Включить видео';
+      memeVideoButton.onclick = () => {
+        memeVideo.currentTime = 0;
+        memeVideo.play().catch(err => console.error('Не удалось запустить видео:', err));
+        memeVideoButton.hidden = true;
+      };
+    } else if (memeVideo) {
+      memeVideo.pause();
+      memeVideo.removeAttribute('src');
+      memeVideo.load();
+      memeVideo.dataset.questionKey = '';
+      memeVideo.hidden = true;
+      if (memeVideoButton) memeVideoButton.hidden = true;
+    }
     // Сбрасываем изображения предыдущего вопроса, чтобы они не оставались в следующей категории.
     if (imageEl) {
       imageEl.hidden = true;
@@ -392,7 +426,10 @@ function handleState(state) {
       image2El.onerror = null;
       image2El.removeAttribute('src');
     }
-    if (qa.image && imageEl && ((Number(state.round) === 2 && key.startsWith('1_')) || (Number(state.round) === 1 && key.startsWith('0_')))) {
+    if (isMemeQuestion) {
+      if (imageEl) { imageEl.hidden = true; imageEl.style.display = 'none'; }
+      if (textEl) { textEl.hidden = true; textEl.textContent = ''; }
+    } else if (qa.image && imageEl && ((Number(state.round) === 2 && key.startsWith('1_')) || (Number(state.round) === 1 && key.startsWith('0_')))) {
       imageEl.onerror = function () {
         imageEl.hidden = true;
         if (textEl) { textEl.hidden = false; textEl.textContent = 'Не удалось загрузить изображение: ' + qa.image; }
