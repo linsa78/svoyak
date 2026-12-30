@@ -393,24 +393,27 @@ function handleState(state) {
       if (memeVideo.dataset.questionKey !== key) {
         memeVideo.pause();
         memeVideo.dataset.questionKey = key;
-        // В некоторых MP4 первый видеокадр начинается не с 0.000 сек.
-        // Ждём метаданные и переходим внутрь реального видеопотока.
+        // Декодируем и показываем первый кадр через короткое muted-воспроизведение.
+        // Это надёжнее перемотки на фиксированную секунду: у MP4 могут отличаться таймкоды.
         memeVideo.onloadedmetadata = () => {
-          try {
-            const start = memeVideo.seekable.length
-              ? memeVideo.seekable.start(0)
-              : 0;
-            const target = Math.max(start + 0.08, 0.25);
-            memeVideo.currentTime = Math.min(target, Math.max(0, memeVideo.duration - 0.05));
-          } catch (e) {
-            console.warn('Не удалось перейти к первому кадру видео:', e);
-          }
-        };
-        memeVideo.onseeked = () => {
-          memeVideo.pause();
+          memeVideo.currentTime = 0;
         };
         memeVideo.onloadeddata = () => {
-          if (memeVideo.currentTime === 0) memeVideo.pause();
+          memeVideo.muted = true;
+          const freezeFirstFrame = () => {
+            memeVideo.pause();
+            memeVideo.muted = false;
+          };
+          memeVideo.play().then(() => {
+            if (typeof memeVideo.requestVideoFrameCallback === 'function') {
+              memeVideo.requestVideoFrameCallback(freezeFirstFrame);
+            } else {
+              setTimeout(freezeFirstFrame, 120);
+            }
+          }).catch(err => {
+            memeVideo.muted = false;
+            console.warn('Не удалось предварительно показать первый кадр:', err);
+          });
         };
         memeVideo.onerror = () => console.error(
           'Не удалось загрузить видео-мем:',
@@ -429,6 +432,7 @@ function handleState(state) {
       memeVideoButton.onclick = () => {
         if (!state.buzzedBy) return;
         memeVideo.currentTime = 0;
+        memeVideo.muted = false;
         memeVideo.play().then(() => {
           memeVideoButton.hidden = true;
         }).catch(err => {
