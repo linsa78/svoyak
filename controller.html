@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Пульт ведущего — Своя игра</title>
-  <link rel="stylesheet" href="css/style.css?v=5" />
+  <link rel="stylesheet" href="css/style.css?v=6" />
   <style>
     body.controller { min-height:100vh; padding:24px; background:radial-gradient(ellipse at center,#2d1515 0%,#1a0a0a 70%); }
     .controller-wrap { width:100%; max-width:760px; margin:0 auto; }
@@ -27,6 +27,16 @@
     .controller-done { color:#2ecc71; font-weight:700; }
     .controller-wrong { color:#e74c3c; font-weight:700; }
     @media(max-width:520px) { body.controller { padding:14px; } .controller-row { align-items:flex-start; } .controller-actions { width:100%; } .controller-actions .btn { flex:1; } }
+
+/* Вкладки пульта ведущего */
+.controller-tabs { display:flex; gap:10px; margin:18px 0 22px; }
+.controller-tab { flex:1; padding:13px 16px; border:1px solid rgba(181,220,207,.45); border-radius:10px; background:#123b38; color:#eaf4ed; font-size:1rem; font-weight:700; cursor:pointer; }
+.controller-tab.active { background:linear-gradient(135deg,#e6d08e,#b99a50); color:#102b2b; border-color:#f1d991; }
+.controller-panel[hidden] { display:none !important; }
+.controller-qa-card { padding:20px; border:1px solid rgba(241,217,145,.45); border-radius:14px; background:rgba(18,58,53,.72); text-align:left; }
+.controller-qa-label { color:#f1d991; font-size:.82rem; font-weight:800; letter-spacing:.1em; margin:4px 0 9px; }
+.controller-qa-text { color:#f3f7ed; font-size:1.12rem; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; margin-bottom:22px; }
+.controller-qa-answer { color:#f1d991; font-weight:700; margin-bottom:0; }
   </style>
 </head>
 <body class="controller">
@@ -36,13 +46,22 @@
       <div class="room-info">Комната: <strong id="controller-room">----</strong></div>
     </div>
     <div id="controller-status" class="controller-status">Подключаемся к игре…</div>
-    <div id="controller-question" class="controller-answer"></div>
-    <h2 class="controller-section-title">Счёт игроков</h2>
-    <div id="controller-players"></div>
+    <div class="controller-tabs" role="tablist" aria-label="Разделы пульта">
+      <button class="controller-tab active" id="tab-players" type="button" role="tab" aria-selected="true">Игроки</button>
+      <button class="controller-tab" id="tab-answers" type="button" role="tab" aria-selected="false">Вопрос и ответы</button>
+    </div>
+    <section id="panel-players" class="controller-panel">
+      <h2 class="controller-section-title">Счёт игроков</h2>
+      <div id="controller-players"></div>
+    </section>
+    <section id="panel-answers" class="controller-panel" hidden>
+      <h2 class="controller-section-title">Текущий вопрос</h2>
+      <div id="controller-question" class="controller-answer"></div>
+    </section>
   </main>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
   <script src="js/firebase-config.js"></script>
-  <script src="js/controller.js?v=3"></script>
+  <script src="js/controller.js?v=4"></script>
 </body>
 </html>
