@@ -881,7 +881,7 @@ header,
     background-size: 290px 240px;
     animation: winter-sparkle 8s ease-in-out infinite alternate;
   }
-  .host > * { position: relative; z-index: 1; }
+  .host > header, .host > .board-wrap, .host > .host-bottom { position: relative; z-index: 1; }
   @keyframes winter-sparkle {
     from { opacity: .16; transform: translateY(-3px); }
     to { opacity: .48; transform: translateY(4px); }
@@ -891,4 +891,25 @@ header,
 @media (prefers-reduced-motion: reduce) {
   .cell, .cat-label { animation: none; }
   .cell, .cell:hover:not(.used) { transition: none; }
+}
+
+
+/* Видео в категории «Мемы»: сначала на паузе, запуск ведущим после ответа игрока */
+.question-fullscreen .meme-video {
+  width: min(92vw, 1200px);
+  height: min(76vh, 760px);
+  object-fit: contain;
+  background: #000;
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.4);
+}
+.question-fullscreen .meme-video[hidden],
+.meme-video-play[hidden] { display: none !important; }
+.meme-video-play {
+  position: absolute;
+  z-index: 9;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 230px;
 }
