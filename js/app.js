@@ -811,10 +811,16 @@ async function openCell(ci, vi) {
     const snap = await db.ref(`rooms/${hostRoom}/board/${key}`).once('value');
     if (snap.val()?.used) return;
     const cell = snap.val() || {};
+    const roundSnap = await db.ref(`rooms/${hostRoom}/state/round`).once('value');
+    const round = Number(roundSnap.val()) || 1;
+    const questionSet = round === 2 ? ROUND2_QUESTIONS : QUESTIONS;
+    const qa = questionSet[key] || { q: '', a: '' };
     await db.ref(`rooms/${hostRoom}/state`).update({
       phase: 'question',
       activeCell: key,
       activeModifier: cell.modifier || null,
+      activeQuestion: qa.q || '',
+      activeAnswer: qa.a || '',
       buzzedBy: null,
       buzzLocked: false,
       lockedPlayers: []
