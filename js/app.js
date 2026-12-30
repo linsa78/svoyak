@@ -449,7 +449,7 @@ function handleState(state) {
     }
     if (ansEl) {
       ansEl.textContent = modifier ? 'Нажми Enter, чтобы применить модификатор.' : 'Ответ: ' + qa.a;
-      ansEl.hidden = !modifier || !state.buzzedBy;
+      ansEl.hidden = isMemeQuestion || !modifier || !state.buzzedBy;
     }
 
     const musicControls = document.getElementById('music-controls');
@@ -490,6 +490,10 @@ function handleState(state) {
       buzzStatus.textContent = '';
     }
   } else if (state.phase === 'final_question') {
+    const memeVideo = document.getElementById('meme-video');
+    const memeVideoButton = document.getElementById('meme-video-play');
+    if (memeVideo) { memeVideo.pause(); memeVideo.hidden = true; }
+    if (memeVideoButton) memeVideoButton.hidden = true;
     overlay.hidden = false;
     const ci = state.finalCategory ?? 0;
     const item = FINAL_CONTENT[ci] || { type: 'text', q: 'Материал финала не найден.', a: '' };
