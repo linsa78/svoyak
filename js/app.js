@@ -393,16 +393,25 @@ function handleState(state) {
       if (memeVideo.dataset.questionKey !== key) {
         memeVideo.pause();
         memeVideo.dataset.questionKey = key;
-        memeVideo.onloadeddata = () => {
-          // Декодируем и показываем первый кадр, не запуская ролик.
+        // В некоторых MP4 первый видеокадр начинается не с 0.000 сек.
+        // Ждём метаданные и переходим внутрь реального видеопотока.
+        memeVideo.onloadedmetadata = () => {
           try {
-            memeVideo.currentTime = Math.min(0.1, memeVideo.duration || 0.1);
+            const start = memeVideo.seekable.length
+              ? memeVideo.seekable.start(0)
+              : 0;
+            const target = Math.max(start + 0.08, 0.25);
+            memeVideo.currentTime = Math.min(target, Math.max(0, memeVideo.duration - 0.05));
           } catch (e) {
-            console.warn('Не удалось показать первый кадр видео:', e);
+            console.warn('Не удалось перейти к первому кадру видео:', e);
           }
+        };
+        memeVideo.onseeked = () => {
           memeVideo.pause();
         };
-        memeVideo.onseeked = () => memeVideo.pause();
+        memeVideo.onloadeddata = () => {
+          if (memeVideo.currentTime === 0) memeVideo.pause();
+        };
         memeVideo.onerror = () => console.error(
           'Не удалось загрузить видео-мем:',
           source,
