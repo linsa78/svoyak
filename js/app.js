@@ -393,6 +393,10 @@ function handleState(state) {
     const ansEl = document.getElementById('q-answer');
     const questionSet = Number(state.round) === 2 ? ROUND2_QUESTIONS : QUESTIONS;
     const qa = questionSet[key] || { q: '', a: '' };
+    const modifierId = state.activeModifier || null;
+    const modifier = modifierId
+      ? (ROUND_MODIFIERS[Number(state.round)] || []).find(item => item.id === modifierId)
+      : null;
     const countryHint = document.getElementById('country-hint');
     const countrySymbols = {
       '3_0': '💃',
@@ -407,10 +411,6 @@ function handleState(state) {
       countryHint.hidden = !symbol || Boolean(modifier);
       countryHint.dataset.questionKey = symbol ? key : '';
     }
-    const modifierId = state.activeModifier || null;
-    const modifier = modifierId
-      ? (ROUND_MODIFIERS[Number(state.round)] || []).find(item => item.id === modifierId)
-      : null;
     const imageEl = document.getElementById('q-image');
     const image2El = document.getElementById('q-image-2');
     const memeVideo = document.getElementById('meme-video');
