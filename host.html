@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ведущий — Своя игра</title>
-  <link rel="stylesheet" href="css/style.css?v=12" />
+  <link rel="stylesheet" href="css/style.css?v=13" />
 </head>
 <body class="host">
   <header>
@@ -40,6 +40,7 @@
 
   <div class="question-overlay" id="question-overlay" hidden>
     <div class="question-fullscreen">
+      <div class="logic-images" id="logic-images" hidden></div>
       <img class="q-image" id="q-image" alt="" hidden />
       <img class="q-image q-image-secondary" id="q-image-2" alt="" hidden />
       <video id="meme-video" class="meme-video" playsinline preload="auto" hidden></video>
@@ -61,7 +62,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
   <script src="js/firebase-config.js"></script>
-  <script src="js/app.js?v=15"></script>
+  <script src="js/app.js?v=16"></script>
   <script src="js/colors.js"></script>
   <script>
     const params = new URLSearchParams(location.search);
