@@ -849,7 +849,7 @@ function handleState(state) {
     }
     const musicControls = document.getElementById('music-controls');
     if (musicControls) musicControls.hidden = true;
-    if (buzzStatus) buzzStatus.textContent = 'Отвечают вслух';
+    if (buzzStatus) buzzStatus.textContent = '';
   } else {
     overlay.hidden = true;
     const audio = document.getElementById('question-audio');
