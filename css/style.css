@@ -1293,3 +1293,41 @@ header,
 
 /* Ведущий не показывает подпись «Отвечают вслух» на экране вопроса */
 #question-overlay #buzz-status { display: none !important; }
+
+
+/* ===== ПАДАЮЩИЕ СНЕЖИНКИ НА ВСЕХ ЭКРАНАХ ===== */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: -120vh 0 0;
+  pointer-events: none;
+  z-index: 9999;
+  background-repeat: repeat;
+  will-change: transform;
+}
+body::before {
+  opacity: .62;
+  background-image:
+    radial-gradient(3px 3px at 24px 36px, rgba(255,255,255,.95) 55%, transparent 62%),
+    radial-gradient(2px 2px at 88px 112px, rgba(232,248,255,.9) 55%, transparent 62%),
+    radial-gradient(3px 3px at 152px 74px, rgba(255,255,255,.85) 55%, transparent 62%);
+  background-size: 190px 220px;
+  animation: snowfall-drift 13s linear infinite;
+}
+body::after {
+  opacity: .38;
+  background-image:
+    radial-gradient(2px 2px at 42px 82px, rgba(255,255,255,.9) 55%, transparent 62%),
+    radial-gradient(4px 4px at 132px 154px, rgba(230,245,255,.85) 55%, transparent 62%),
+    radial-gradient(2px 2px at 178px 28px, rgba(255,255,255,.8) 55%, transparent 62%);
+  background-size: 240px 270px;
+  animation: snowfall-drift 19s linear infinite;
+}
+@keyframes snowfall-drift {
+  from { transform: translate3d(0, -5vh, 0); }
+  to { transform: translate3d(34px, 125vh, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after { animation: none; }
+}
