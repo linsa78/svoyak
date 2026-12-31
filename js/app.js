@@ -164,7 +164,7 @@ function getCategories(round) {
 // Материалы финала. Для первых двух категорий используются загруженные изображения.
 const FINAL_CONTENT = {
   0: { type: 'image', q: '', a: 'Норвегия', images: ['assets/final/banknote-hidden.jpg'], originalImage: 'assets/final/banknote-original.jpg' }, // Купюра
-  1: { type: 'text', q: '', a: '' }, // По глазам
+  1: { type: 'image', q: '', a: '', images: ['assets/final/eyes-1-hidden.jpg'], originalImage: 'assets/final/eyes-1-original.jpg' }, // По глазам
   2: { type: 'text', q: '', a: '' }, // По фото
   3: { type: 'text', q: '', a: '' }  // Рандомные вопросы
 };
