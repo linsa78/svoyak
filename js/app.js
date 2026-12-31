@@ -187,7 +187,13 @@ function createRoundBoard(round) {
     });
   });
   const available = Object.keys(board);
-  [...(ROUND_MODIFIERS[round] || [])].forEach(modifier => {
+  const modifiers = [...(ROUND_MODIFIERS[round] || [])];
+  if (Number(round) === 1 && board['0_2'] && modifiers.length) {
+    const fixedIndex = Math.floor(Math.random() * modifiers.length);
+    board['0_2'].modifier = modifiers.splice(fixedIndex, 1)[0].id;
+    available.splice(available.indexOf('0_2'), 1);
+  }
+  modifiers.forEach(modifier => {
     const index = Math.floor(Math.random() * available.length);
     const key = available.splice(index, 1)[0];
     board[key].modifier = modifier.id;
