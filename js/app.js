@@ -1191,6 +1191,7 @@ async function goToFinal() {
   Object.keys(players).forEach(id => {
     updates[`players/${id}/finalBet`] = null;
     updates[`players/${id}/finalResult`] = null;
+    updates[`players/${id}/finalAnswer`] = null;
   });
   await db.ref('rooms/' + hostRoom).update(updates);
 }
