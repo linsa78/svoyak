@@ -29,6 +29,16 @@
     </div>
   </div>
 
+
+  <section id="winner-ceremony" class="winner-ceremony" hidden aria-live="polite">
+    <div class="ceremony-glow"></div><div class="ceremony-kicker">НОВОГОДНИЙ СВОЯК · ЦЕРЕМОНИЯ НАГРАЖДЕНИЯ</div><h1 class="ceremony-title">НАШИ ПОБЕДИТЕЛИ!</h1>
+    <div class="podium" id="winner-podium">
+      <div class="podium-place second"><div class="podium-person"><span class="podium-medal">🥈</span><strong class="podium-name">—</strong><small class="podium-score"></small></div><div class="podium-step"><span>2</span></div></div>
+      <div class="podium-place first"><div class="podium-person"><span class="podium-medal">🏆</span><strong class="podium-name">—</strong><small class="podium-score"></small></div><div class="podium-step"><span>1</span></div></div>
+      <div class="podium-place third"><div class="podium-person"><span class="podium-medal">🥉</span><strong class="podium-name">—</strong><small class="podium-score"></small></div><div class="podium-step"><span>3</span></div></div>
+    </div><div class="ceremony-subtitle">ПОЗДРАВЛЯЕМ! 🎉</div><button id="btn-repeat-ceremony" class="btn primary ceremony-repeat" type="button">↻ Повторить награждение</button><div class="ceremony-confetti" id="ceremony-confetti" aria-hidden="true"></div>
+  </section>
+
   <div class="host-bottom">
     <button id="btn-round2" class="btn">→ 2 раунд</button>
     <button id="btn-final" class="btn">→ Финал</button>
@@ -62,7 +72,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
   <script src="js/firebase-config.js"></script>
-  <script src="js/app.js?v=34"></script>
+  <script src="js/app.js?v=35"></script>
   <script src="js/colors.js"></script>
   <script>
     const params = new URLSearchParams(location.search);
