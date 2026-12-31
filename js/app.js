@@ -459,6 +459,16 @@ function handleState(state) {
 
   if (state.phase === 'question') {
     overlay.hidden = false;
+    // При переходе из финала в обычный вопрос полностью убираем видео финала и его кнопки.
+    const staleFinalVideo = document.getElementById('final-video');
+    const staleFinalVideoButton = document.getElementById('final-video-continue');
+    if (staleFinalVideo) {
+      staleFinalVideo.pause();
+      staleFinalVideo.removeAttribute('src');
+      staleFinalVideo.load();
+      staleFinalVideo.hidden = true;
+    }
+    if (staleFinalVideoButton) staleFinalVideoButton.hidden = true;
     const key = state.activeCell || '0_0';
     const [, vi] = key.split('_').map(Number);
     const values = getValues(state.round || 1);
