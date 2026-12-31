@@ -1128,3 +1128,9 @@ header,
 @media (max-width: 600px) {
   .logic-images { width: 100vw; height: 80vh; gap: 8px; padding: 8px; border-radius: 0; }
 }
+
+
+/* Скрываем нижние подписи на изображениях категории «Шлакоблокунь» */
+#question-overlay.shlakobokun-question .q-image {
+  clip-path: inset(0 0 18% 0);
+}
