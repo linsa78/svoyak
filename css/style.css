@@ -221,8 +221,8 @@ header {
 }
 
 .final-cat-cell {
-  background: linear-gradient(135deg, #17345f 0%, #0b1b38 100%);
-  border: 2px solid #c9a227;
+  background: linear-gradient(135deg, #1e5c2e 0%, #0f3d1a 100%);
+  border: 1px solid #2e7d32;
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -230,17 +230,16 @@ header {
   text-align: center;
   font-size: clamp(1.4rem, 3vw, 2.2rem);
   font-weight: 700;
-  color: #fff4cf;
+  color: #e8f5e9;
   cursor: pointer;
   transition: 0.15s;
   padding: 20px;
 }
 
 .final-cat-cell:hover {
-  background: linear-gradient(135deg, #244b7e 0%, #14294d 100%);
-  border-color: #f5d76e;
+  background: linear-gradient(135deg, #28743a 0%, #155324 100%);
+  border-color: #43a047;
   transform: scale(1.02);
-  box-shadow: 0 0 20px rgba(245, 215, 110, 0.3);
 }
 
 .cat-label {
