@@ -1279,8 +1279,6 @@ function startPlayer(room, name) {
         const answerSubmit = document.getElementById('final-answer-submit');
         const answerSent = document.getElementById('final-answer-sent');
         if (answerArea) answerArea.hidden = false;
-        const questionText = document.getElementById('final-question-text');
-        if (questionText) questionText.textContent = state.finalQuestion || 'Вопрос ещё не добавлен.';
         db.ref(`rooms/${room}/players/${playerId}/finalAnswer`).once('value').then(aSnap => {
           const submitted = aSnap.val();
           if (submitted !== null && submitted !== undefined) {
