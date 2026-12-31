@@ -433,6 +433,7 @@ function startHost(room) {
     if (!hostRoom) return;
     const snap = await db.ref(`rooms/${hostRoom}/state/phase`).once('value');
     if (snap.val() === 'final_review') {
+      playVictorySound();
       await db.ref(`rooms/${hostRoom}/state/phase`).set('final_done');
     }
   };
@@ -889,6 +890,23 @@ function hideFinalPanel() {
   if (panel) panel.hidden = true;
 }
 
+function playVictorySound() {
+  try { const Ctx=window.AudioContext||window.webkitAudioContext; if(!Ctx)return; const ctx=new Ctx();
+    [523.25,659.25,783.99,1046.5].forEach((freq,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=freq;g.gain.setValueAtTime(.0001,ctx.currentTime+i*.19);g.gain.exponentialRampToValueAtTime(.13,ctx.currentTime+i*.19+.035);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+i*.19+.48);o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+i*.19);o.stop(ctx.currentTime+i*.19+.5);});
+    setTimeout(()=>ctx.close().catch(()=>{}),1800);
+  } catch(e) { console.warn('Не удалось воспроизвести фанфары',e); }
+}
+
+function renderWinnerCeremony(players) {
+  const scene=document.getElementById('winner-ceremony'), podium=document.getElementById('winner-podium'), confetti=document.getElementById('ceremony-confetti');
+  if(!scene||!podium)return;
+  const panel=document.getElementById('final-panel'), wrap=document.getElementById('board-wrap'), overlay=document.getElementById('question-overlay');
+  if(panel)panel.hidden=true;if(wrap)wrap.style.display='none';if(overlay)overlay.hidden=true;scene.hidden=false;
+  const entries=Object.entries(players||{}).sort((a,b)=>(b[1].score||0)-(a[1].score||0)), ordered=[entries[1],entries[0],entries[2]];
+  [...podium.children].forEach((place,i)=>{const entry=ordered[i];place.querySelector('.podium-name').textContent=entry?entry[1].name:'—';place.querySelector('.podium-score').textContent=entry?`${entry[1].score||0} очков`:'';place.style.visibility=entry?'visible':'hidden';});
+  if(confetti&&!confetti.childElementCount)for(let i=0;i<100;i++){const bit=document.createElement('i');bit.className='ceremony-piece';bit.style.left=(Math.random()*100)+'%';bit.style.animationDuration=(4+Math.random()*5)+'s';bit.style.animationDelay=(-Math.random()*8)+'s';bit.style.setProperty('--drift',((Math.random()-.5)*220)+'px');confetti.appendChild(bit);}
+  const repeat=document.getElementById('btn-repeat-ceremony');if(repeat&&!repeat.dataset.bound){repeat.dataset.bound='1';repeat.onclick=()=>{scene.hidden=true;void scene.offsetWidth;renderWinnerCeremony(lastPlayers);playVictorySound();};}
+}
 function renderFinalHost(state, players) {
   const board = document.getElementById('board');
   const wrap = document.getElementById('board-wrap');
@@ -960,25 +978,9 @@ function renderFinalHost(state, players) {
     if (betsEl) betsEl.innerHTML = '<div class="final-bet-row"><span class="fb-name">Ответы проверены. Нажми кнопку, чтобы объявить победителя.</span></div>';
     if (btnApply) btnApply.hidden = false;
   } else if (state.phase === 'final_done') {
-    if (wrap) wrap.style.display = 'none';
-    if (panel) panel.hidden = false;
-    if (title) title.textContent = 'ИТОГИ ФИНАЛА';
     if (btnShow) btnShow.hidden = true;
     if (btnApply) btnApply.hidden = true;
-    if (overlay) overlay.hidden = true;
-
-    const entries = Object.entries(players).sort((a, b) => b[1].score - a[1].score);
-    betsEl.innerHTML = '';
-    entries.forEach(([id, p], i) => {
-      const row = document.createElement('div');
-      row.className = 'final-bet-row' + (i === 0 ? ' winner' : '');
-      row.innerHTML = `
-        <span class="fb-name">${i === 0 ? '🏆 ' : ''}${escapeHtml(p.name)}</span>
-        <span class="fb-score">${p.score}</span>
-      `;
-      betsEl.appendChild(row);
-    });
-  }
+    renderWinnerCeremony(players);
 }
 
 async function pickFinalCategory(ci) {
