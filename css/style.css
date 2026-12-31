@@ -237,7 +237,7 @@ header {
 }
 
 .final-cat-cell:hover {
-  background: linear-gradient(180deg, #2386 0%, #145c4d 100%);
+  background: linear-gradient(180deg, #23866b 0%, #14546a 100%);
   border-color: #43a889;
   transform: scale(1.02);
 }
