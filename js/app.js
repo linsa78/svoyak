@@ -981,6 +981,7 @@ function renderFinalHost(state, players) {
     if (btnShow) btnShow.hidden = true;
     if (btnApply) btnApply.hidden = true;
     renderWinnerCeremony(players);
+  }
 }
 
 async function pickFinalCategory(ci) {
