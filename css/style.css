@@ -1134,3 +1134,27 @@ header,
 #question-overlay.shlakobokun-question .q-image {
   clip-path: inset(0 0 18% 0);
 }
+
+
+/* Длинные текстовые вопросы: уменьшаем шрифт и не обрезаем историю */
+#question-overlay .q-text:not([hidden]) {
+  box-sizing: border-box;
+  width: min(88vw, 1320px);
+  max-height: 76vh;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: clamp(20px, 3vw, 38px);
+  font-size: clamp(1.15rem, 2vw, 1.8rem);
+  line-height: 1.35;
+  overflow-wrap: break-word;
+  scrollbar-width: thin;
+}
+
+@media (max-height: 800px) {
+  #question-overlay .q-text:not([hidden]) {
+    max-height: 72vh;
+    font-size: clamp(1.05rem, 1.7vw, 1.55rem);
+    line-height: 1.3;
+  }
+}
