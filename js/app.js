@@ -596,7 +596,7 @@ function handleState(state) {
       if (textEl) {
         textEl.hidden = false;
         textEl.textContent = modifier
-          ? modifier.title + '\n' + modifier.description
+          ? (state.buzzedBy ? modifier.title + '\n' + modifier.description : 'МОДИФИКАТОР')
           : qa.q;
       }
     }
