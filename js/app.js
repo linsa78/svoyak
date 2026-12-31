@@ -384,7 +384,7 @@ function startHost(room) {
     renderPlayers(lastPlayers);
 
     if (state.phase === 'final_pick' || state.phase === 'final_betting' ||
-        state.phase === 'final_question' || state.phase === 'final_done') {
+        state.phase === 'final_question' || state.phase === 'final_review' || state.phase === 'final_done') {
       renderFinalHost(state, lastPlayers);
     } else {
       hideFinalPanel();
@@ -427,6 +427,15 @@ function startHost(room) {
 
   const btnShowQ = document.getElementById('btn-show-final-q');
   if (btnShowQ) btnShowQ.onclick = () => showFinalQuestion();
+
+  const btnApplyFinal = document.getElementById('btn-apply-final');
+  if (btnApplyFinal) btnApplyFinal.onclick = async () => {
+    if (!hostRoom) return;
+    const snap = await db.ref(`rooms/${hostRoom}/state/phase`).once('value');
+    if (snap.val() === 'final_review') {
+      await db.ref(`rooms/${hostRoom}/state/phase`).set('final_done');
+    }
+  };
 
   const btnController = document.getElementById('btn-final-controller');
   if (btnController) btnController.onclick = () => {
@@ -932,11 +941,22 @@ function renderFinalHost(state, players) {
     if (btnShow) btnShow.hidden = true;
     if (overlay) overlay.hidden = false;
     handleState(state);
+  } else if (state.phase === 'final_review') {
+    if (wrap) wrap.style.display = 'none';
+    if (panel) panel.hidden = false;
+    if (title) title.textContent = 'ВСЕ ОТВЕТЫ ПРОВЕРЕНЫ';
+    if (overlay) overlay.hidden = true;
+    if (btnShow) btnShow.hidden = true;
+    if (betsEl) betsEl.innerHTML = '<div class="final-bet-row"><span class="fb-name">Ответы проверены. Нажми кнопку, чтобы объявить победителя.</span></div>';
+    const btnApply = document.getElementById('btn-apply-final');
+    if (btnApply) btnApply.hidden = false;
   } else if (state.phase === 'final_done') {
     if (wrap) wrap.style.display = 'none';
     if (panel) panel.hidden = false;
     if (title) title.textContent = 'ИТОГИ ФИНАЛА';
     if (btnShow) btnShow.hidden = true;
+    const btnApply = document.getElementById('btn-apply-final');
+    if (btnApply) btnApply.hidden = true;
     if (overlay) overlay.hidden = true;
 
     const entries = Object.entries(players).sort((a, b) => b[1].score - a[1].score);
@@ -1011,7 +1031,7 @@ async function setFinalResult(playerId, result) {
     const all = allSnap.val() || {};
     const done = Object.values(all).every(pl => pl.finalResult === 'ok' || pl.finalResult === 'fail');
     if (done) {
-      await db.ref(`rooms/${hostRoom}/state`).update({ phase: 'final_done' });
+      await db.ref(`rooms/${hostRoom}/state`).update({ phase: 'final_review' });
     }
   } catch (e) {
     console.error(e);
@@ -1295,6 +1315,12 @@ function startPlayer(room, name) {
             if (answerSent) answerSent.hidden = true;
           }
         });
+      } else if (phase === 'final_review') {
+        const answerArea = document.getElementById('final-answer-area');
+        if (answerArea) answerArea.hidden = true;
+        if (betForm) betForm.hidden = true;
+        if (betDone) betDone.hidden = true;
+        if (finalHint) finalHint.textContent = 'Ответы проверены. Жди объявления победителя!';
       } else if (phase === 'final_done') {
         const answerArea = document.getElementById('final-answer-area');
         if (answerArea) answerArea.hidden = true;
