@@ -102,7 +102,7 @@ const QUESTIONS = {
 
 // Категории и вопросы второго раунда
 const ROUND2_CATEGORIES = [
-  'Что было дальше?',
+  'Сладости',
   'Вокруг света',
   'Шлакоблокунь',
   'Анаграммы',
@@ -111,11 +111,11 @@ const ROUND2_CATEGORIES = [
 
 const ROUND2_QUESTIONS = {
   // Сладости — фотографии и ответы для ведущего
-  '0_0': { q: 'Что это за конфета?', a: 'Коровка', image: 'assets/sweets/sweets-500.jpg' },
-  '0_1': { q: 'Что это за конфета?', a: 'Пчёлка', image: 'assets/sweets/sweets-700.jpg' },
-  '0_2': { q: 'Что это за конфета?', a: 'Барбариска', image: 'assets/sweets/sweets-1000.jpg' },
-  '0_3': { q: 'Что это за конфета?', a: 'Раковые шейки', image: 'assets/sweets/sweets-1200.jpg' },
-  '0_4': { q: 'Что это за конфета?', a: 'Скелетоны', image: 'assets/sweets/sweets-1500.jpg' },
+  '0_0': { q: '', a: 'Коровка', image: 'assets/sweets/sweets-500.jpg' },
+  '0_1': { q: '', a: 'Пчёлка', image: 'assets/sweets/sweets-700.jpg' },
+  '0_2': { q: '', a: 'Барбариска', image: 'assets/sweets/sweets-1000.jpg' },
+  '0_3': { q: '', a: 'Раковые шейки', image: 'assets/sweets/sweets-1200.jpg' },
+  '0_4': { q: '', a: 'Скелетоны', image: 'assets/sweets/sweets-1500.jpg' },
   // Шлакоблокунь — изображения с закрытой нижней подписью
   '2_0': { q: 'Кто изображён на картинке?', a: 'Батутка', image: 'assets/shlakobokun/shlak-100.jpg' },
   '2_1': { q: 'Кто изображён на картинке?', a: 'Шакалоша', image: 'assets/shlakobokun/shlak-200.jpg' },
