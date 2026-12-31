@@ -26,27 +26,27 @@ const QUESTIONS = {
   '4_0': {
     q: 'Что общего у четырёх изображений?',
     a: 'Ключ: от замка, водный ключ, музыкальный ключ и ключ к разгадке.',
-    image: 'assets/logic/logic-100.svg'
+    images: ['assets/logic/logic-100-1.jpg', 'assets/logic/logic-100-2.jpg', 'assets/logic/logic-100-3.jpg', 'assets/logic/logic-100-4.jpg']
   },
   '4_1': {
     q: 'Какое слово объединяет эти изображения?',
     a: 'Корень: дерева, зуба, математический корень и корень слова.',
-    image: 'assets/logic/logic-200.svg'
+    images: ['assets/logic/logic-200-1.jpg', 'assets/logic/logic-200-2.jpg', 'assets/logic/logic-200-3.jpg', 'assets/logic/logic-200-4.jpg']
   },
   '4_2': {
     q: 'Какое понятие связывает все четыре изображения?',
     a: 'Возрождение: феникс, огонь, рассвет и обновление.',
-    image: 'assets/logic/logic-300.svg'
+    images: ['assets/logic/logic-300-1.jpg', 'assets/logic/logic-300-2.jpg', 'assets/logic/logic-300-3.jpg', 'assets/logic/logic-300-4.jpg']
   },
   '4_3': {
     q: 'Что общего у этих изображений?',
     a: 'Линия: линия метро, линия измерения, строка текста и телефонная линия.',
-    image: 'assets/logic/logic-400.svg'
+    images: ['assets/logic/logic-400-1.jpg', 'assets/logic/logic-400-2.jpg', 'assets/logic/logic-400-3.jpg', 'assets/logic/logic-400-4.jpg']
   },
   '4_4': {
     q: 'Какое слово зашифровано в этих четырёх изображениях?',
     a: 'Нить: швейная нить, нить повествования и нить рассуждения.',
-    image: 'assets/logic/logic-500.svg'
+    images: ['assets/logic/logic-500-1.jpg', 'assets/logic/logic-500-2.jpg', 'assets/logic/logic-500-3.jpg', 'assets/logic/logic-500-4.jpg']
   },
 
   // Новогодние традиции
@@ -442,6 +442,8 @@ function handleState(state) {
     }
     const imageEl = document.getElementById('q-image');
     const image2El = document.getElementById('q-image-2');
+    const logicImages = document.getElementById('logic-images');
+    if (logicImages) { logicImages.hidden = true; logicImages.innerHTML = ''; }
     const memeVideo = document.getElementById('meme-video');
     const memeVideoButton = document.getElementById('meme-video-play');
     const isMemeQuestion = Number(state.round) === 1 && key.startsWith('0_');
@@ -532,6 +534,12 @@ function handleState(state) {
     if (isMemeQuestion) {
       if (imageEl) { imageEl.hidden = true; imageEl.style.display = 'none'; }
       if (textEl) { textEl.hidden = true; textEl.textContent = ''; }
+    } else if (Number(state.round) === 1 && key.startsWith('4_') && Array.isArray(qa.images) && logicImages) {
+      if (imageEl) { imageEl.hidden = true; imageEl.style.display = 'none'; }
+      if (image2El) { image2El.hidden = true; image2El.style.display = 'none'; }
+      logicImages.innerHTML = qa.images.map((src, index) => `<img src="${src}" alt="Подсказка ${index + 1}" loading="eager">`).join('');
+      logicImages.hidden = false;
+      if (textEl) textEl.hidden = true;
     } else if (qa.image && imageEl && ((Number(state.round) === 2 && key.startsWith('1_')) || (Number(state.round) === 1 && (key.startsWith('0_') || key.startsWith('4_'))))) {
       imageEl.onerror = function () {
         imageEl.hidden = true;
