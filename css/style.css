@@ -1249,3 +1249,35 @@ header,
     line-height: 1.28 !important;
   }
 }
+
+
+/* Финальный ответ с телефона */
+.final-question-text {
+  margin: 18px 0 22px;
+  padding: 20px;
+  border: 1px solid rgba(241,217,145,.55);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(14,53,48,.92), rgba(11,35,48,.94));
+  color: #fff7df;
+  font-size: clamp(1.15rem, 3.5vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#final-answer-area label { display:block; margin: 12px 0 8px; }
+#final-answer-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 105px;
+  margin-bottom: 12px;
+  padding: 14px;
+  border: 1px solid rgba(181,220,207,.5);
+  border-radius: 12px;
+  background: rgba(5,28,27,.9);
+  color: #fff7df;
+  font: inherit;
+  resize: vertical;
+}
+#final-answer-submit { width:100%; }
+#final-answer-submit:disabled { opacity:.55; cursor:not-allowed; }
