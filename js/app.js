@@ -670,13 +670,13 @@ function handleState(state) {
           ? (state.buzzedBy ? modifier.title + '\\n' + modifier.description : 'МОДИФИКАТОР')
           : '';
       }
-    } else if (Number(state.round) === 1 && key.startsWith('4_') && Array.isArray(qa.images) && logicImages) {
+    } else if (!modifier && Number(state.round) === 1 && key.startsWith('4_') && Array.isArray(qa.images) && logicImages) {
       if (imageEl) { imageEl.hidden = true; imageEl.style.display = 'none'; }
       if (image2El) { image2El.hidden = true; image2El.style.display = 'none'; }
       logicImages.innerHTML = qa.images.map((src, index) => `<img src="${src}" alt="Подсказка ${index + 1}" loading="eager">`).join('');
       logicImages.hidden = false;
       if (textEl) textEl.hidden = true;
-    } else if (qa.image && imageEl && ((Number(state.round) === 2 && (key.startsWith('0_') || key.startsWith('2_'))) || (Number(state.round) === 1 && (key.startsWith('0_') || key.startsWith('1_') || key.startsWith('4_'))))) {
+    } else if (!modifier && qa.image && imageEl && ((Number(state.round) === 2 && (key.startsWith('0_') || key.startsWith('2_'))) || (Number(state.round) === 1 && (key.startsWith('0_') || key.startsWith('1_') || key.startsWith('4_'))))) {
       imageEl.onerror = function () {
         imageEl.hidden = true;
         if (textEl) { textEl.hidden = false; textEl.textContent = 'Не удалось загрузить изображение: ' + qa.image; }
