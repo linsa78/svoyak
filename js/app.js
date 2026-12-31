@@ -106,7 +106,7 @@ const ROUND2_CATEGORIES = [
   'Вокруг света',
   'Шлакоблокунь',
   'Таро',
-  'ИИ'
+  'Угадай мелодию'
 ];
 
 const ROUND2_QUESTIONS = {};
