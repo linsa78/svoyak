@@ -1265,7 +1265,7 @@ function startPlayer(room, name) {
 
     // Финальные фазы
     if (phase === 'final_pick' || phase === 'final_betting' ||
-        phase === 'final_question' || phase === 'final_done') {
+        phase === 'final_question' || phase === 'final_review' || phase === 'final_done') {
       if (buzzArea) buzzArea.hidden = true;
       if (finalArea) finalArea.hidden = false;
 
@@ -1315,6 +1315,12 @@ function startPlayer(room, name) {
             if (answerSent) answerSent.hidden = true;
           }
         });
+      } else if (phase === 'final_review') {
+        const answerArea = document.getElementById('final-answer-area');
+        if (answerArea) answerArea.hidden = true;
+        if (betForm) betForm.hidden = true;
+        if (betDone) betDone.hidden = true;
+        if (finalHint) finalHint.textContent = 'Ответы проверены. Жди объявления победителя!';
       } else if (phase === 'final_review') {
         const answerArea = document.getElementById('final-answer-area');
         if (answerArea) answerArea.hidden = true;
