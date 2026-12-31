@@ -1039,3 +1039,68 @@ header,
 @media (prefers-reduced-motion: reduce) {
   .country-hint { animation: none; }
 }
+
+
+/* Расширенные анимированные сцены-подсказки для стран */
+.country-hint.has-scene {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: clamp(150px, 18vw, 220px);
+  height: clamp(104px, 13vw, 150px);
+  padding: 12px;
+  border-radius: 26px;
+  font-size: 1rem;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(52, 126, 105, .52), transparent 62%),
+    linear-gradient(145deg, rgba(12, 49, 47, .96), rgba(8, 27, 38, .96));
+}
+.country-hint .scene-main {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(3.2rem, 5.5vw, 5rem);
+  animation: scene-main-motion 2.8s ease-in-out infinite;
+  filter: drop-shadow(0 8px 8px rgba(0,0,0,.3));
+}
+.country-hint .scene-side {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  animation: scene-side-motion 3.2s ease-in-out infinite;
+}
+.country-hint .scene-back {
+  position: absolute;
+  right: 12px;
+  top: 8px;
+  font-size: clamp(1.5rem, 2.3vw, 2.2rem);
+  opacity: .8;
+  animation: scene-back-motion 4s ease-in-out infinite;
+}
+@keyframes scene-main-motion {
+  0%, 100% { transform: translateY(3px) rotate(-5deg); }
+  50% { transform: translateY(-9px) rotate(5deg); }
+}
+@keyframes scene-side-motion {
+  0%, 100% { transform: translateY(-3px) rotate(5deg); }
+  50% { transform: translateY(7px) rotate(-7deg); }
+}
+@keyframes scene-back-motion {
+  0%, 100% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(7px) rotate(8deg); }
+}
+@media (max-width: 700px) {
+  .country-hint.has-scene {
+    right: 12px;
+    bottom: 14px;
+    width: 126px;
+    height: 88px;
+    border-radius: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .country-hint .scene-main,
+  .country-hint .scene-side,
+  .country-hint .scene-back { animation: none; }
+}
