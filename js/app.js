@@ -591,7 +591,14 @@ function handleState(state) {
     }
     if (isMemeQuestion) {
       if (imageEl) { imageEl.hidden = true; imageEl.style.display = 'none'; }
-      if (textEl) { textEl.hidden = true; textEl.textContent = ''; }
+      // Мемы используют видео вместо текста вопроса, но для ячейки 300
+      // обязательно показываем плашку «МОДИФИКАТОР» до нажатия игрока.
+      if (textEl) {
+        textEl.hidden = !modifier;
+        textEl.textContent = modifier
+          ? (state.buzzedBy ? modifier.title + '\\n' + modifier.description : 'МОДИФИКАТОР')
+          : '';
+      }
     } else if (Number(state.round) === 1 && key.startsWith('4_') && Array.isArray(qa.images) && logicImages) {
       if (imageEl) { imageEl.hidden = true; imageEl.style.display = 'none'; }
       if (image2El) { image2El.hidden = true; image2El.style.display = 'none'; }
