@@ -195,9 +195,10 @@ function createRoundBoard(round) {
   });
   const available = Object.keys(board);
   const modifiers = [...(ROUND_MODIFIERS[round] || [])];
-  if (Number(round) === 1 && board['0_2'] && modifiers.length) {
-    const fixedIndex = Math.floor(Math.random() * modifiers.length);
-    board['0_2'].modifier = modifiers.splice(fixedIndex, 1)[0].id;
+  if (Number(round) === 1 && board['0_2']) {
+    board['0_2'].modifier = 'minus1000';
+    const fixedIndex = modifiers.findIndex(item => item.id === 'minus1000');
+    if (fixedIndex !== -1) modifiers.splice(fixedIndex, 1);
     available.splice(available.indexOf('0_2'), 1);
   }
   modifiers.forEach(modifier => {
@@ -934,7 +935,7 @@ async function openCell(ci, vi) {
     await db.ref(`rooms/${hostRoom}/state`).update({
       phase: 'question',
       activeCell: key,
-      activeModifier: cell.modifier || null,
+      activeModifier: round === 1 && key === '0_2' ? 'minus1000' : (cell.modifier || null),
       activeQuestion: qa.q || '',
       activeAnswer: qa.a || '',
       buzzedBy: null,
