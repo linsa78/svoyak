@@ -331,7 +331,33 @@ let currentValue = 0;
 let forceClosed = false;
 let lastPlayers = {};
 
+
+// Заранее подготавливаем видео-мемы, пока ведущий находится на игровом поле.
+let memePreloaders = [];
+let memesPreloadStarted = false;
+function preloadMemeVideos() {
+  if (memesPreloadStarted) return;
+  memesPreloadStarted = true;
+  const sources = [
+    'assets/memes/meme-100.mp4',
+    'assets/memes/meme-200.mp4',
+    'assets/memes/meme-300.mp4',
+    'assets/memes/meme-400.mp4',
+    'assets/memes/meme-500.mp4'
+  ];
+  memePreloaders = sources.map(src => {
+    const video = document.createElement('video');
+    video.preload = 'auto';
+    video.muted = true;
+    video.playsInline = true;
+    video.src = src;
+    video.load();
+    return video;
+  });
+}
+
 function startHost(room) {
+  preloadMemeVideos();
   hostRoom = room;
   forceClosed = false;
   const rd = document.getElementById('room-display');
