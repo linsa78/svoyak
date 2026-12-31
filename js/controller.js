@@ -55,6 +55,9 @@ if (!controllerRoom) {
         questionEl.innerHTML = '<div class="controller-qa-card"><div class="controller-qa-label">ВОПРОС</div><div class="controller-qa-text">' + controllerEscape(state.finalQuestion || 'Вопрос ещё не добавлен.') + '</div><div class="controller-qa-label">ОТВЕТЫ ИГРОКОВ</div>' +
           (submitted.length ? submitted.map(p => '<div class="controller-qa-text"><strong>' + controllerEscape(p.name || 'Игрок') + ':</strong> ' + controllerEscape(p.finalAnswer) + '</div>').join('') : '<div class="controller-qa-text">Пока никто не отправил ответ.</div>') +
           '</div>';
+      } else if (state.phase === 'final_review') {
+        statusEl.textContent = 'Все ответы проверены. Ведущий может объявить победителя на главном экране.';
+        questionEl.textContent = 'Ожидаем объявления результата.';
       } else if (state.phase === 'final_done') {
         statusEl.textContent = 'Финал завершён. Можно проверить и при необходимости исправить итоговые баллы.';
         questionEl.textContent = 'Финал завершён.';
@@ -172,7 +175,7 @@ async function markControllerResult(playerId, result) {
     const all = allSnap.val() || {};
     const entries = Object.values(all);
     if (entries.length && entries.every(p => p.finalResult === 'ok' || p.finalResult === 'fail')) {
-      await db.ref('rooms/' + controllerRoom + '/state').update({ phase: 'final_done' });
+      await db.ref('rooms/' + controllerRoom + '/state').update({ phase: 'final_review' });
     }
   } catch (error) {
     console.error(error);
