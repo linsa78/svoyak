@@ -165,7 +165,7 @@ function getCategories(round) {
 const FINAL_CONTENT = {
   0: { type: 'image', q: '', a: 'Норвегия', images: ['assets/final/banknote-hidden.jpg'], originalImage: 'assets/final/banknote-original.jpg' }, // Купюра
   1: { type: 'image', q: '', a: 'Анджелина Джоли', images: ['assets/final/eyes-1-hidden.jpg'], originalImage: 'assets/final/eyes-1-original.jpg' }, // По глазам
-  2: { type: 'text', q: '', a: '' }, // По фото
+  2: { type: 'image', q: '', a: 'Дракон', images: ['assets/final/rebus-1.jpg'] }, // По фото
   3: { type: 'text', q: 'Человек заходит в комнату, в которой нет окон и дверей. В комнате находятся стол, зеркало и небольшая лужа воды. Через некоторое время человек спокойно выходит из комнаты, хотя никто ему не помогал, стены не ломали, а единственный выход всё это время оставался закрытым. Как ему удалось выбраться?', a: 'Это была не настоящая комната, а изображение комнаты — человек зашёл в неё мысленно, через воображение.' }  // Рандомные вопросы
 };
 
