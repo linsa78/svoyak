@@ -558,6 +558,7 @@ function handleState(state) {
     }
     const imageEl = document.getElementById('q-image');
     overlay.classList.toggle('shlakobokun-question', Number(state.round) === 2 && key.startsWith('2_'));
+    overlay.classList.toggle('normal-text-size', Number(state.round) === 2 && key.startsWith('1_'));
     const image2El = document.getElementById('q-image-2');
     const logicImages = document.getElementById('logic-images');
     if (logicImages) { logicImages.hidden = true; logicImages.innerHTML = ''; }
