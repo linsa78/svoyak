@@ -163,7 +163,7 @@ function getCategories(round) {
 
 // Материалы финала. Для первых двух категорий используются загруженные изображения.
 const FINAL_CONTENT = {
-  0: { type: 'text', q: '', a: '' }, // Купюра
+  0: { type: 'image', q: '', a: 'Норвегия', images: ['assets/final/banknote-hidden.jpg'], originalImage: 'assets/final/banknote-original.jpg' }, // Купюра
   1: { type: 'text', q: '', a: '' }, // По глазам
   2: { type: 'text', q: '', a: '' }, // По фото
   3: { type: 'text', q: '', a: '' }  // Рандомные вопросы
@@ -504,6 +504,7 @@ function renderBoard(board, state) {
 }
 
 function handleState(state) {
+  window.currentHostState = state;
   const overlay = document.getElementById('question-overlay');
   const buzzStatus = document.getElementById('buzz-status');
   if (!overlay) return;
@@ -744,6 +745,9 @@ function handleState(state) {
     const firstImage = item.images?.[0];
     const secondImage = item.images?.[1];
     if (imageEl) {
+      imageEl.dataset.finalHiddenImage = firstImage || '';
+      imageEl.dataset.finalOriginalImage = item.originalImage || '';
+      imageEl.dataset.finalRevealed = '0';
       imageEl.onload = null;
       imageEl.onerror = null;
       if (firstImage) {
