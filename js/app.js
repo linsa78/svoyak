@@ -736,6 +736,14 @@ function handleState(state) {
       buzzStatus.textContent = '';
     }
   } else if (state.phase === 'final_question') {
+    // Не переносим изображения логической категории из предыдущего раунда в финал.
+    const logicImages = document.getElementById('logic-images');
+    if (logicImages) {
+      logicImages.innerHTML = '';
+      logicImages.hidden = true;
+      logicImages.style.display = 'none';
+    }
+    overlay.classList.remove('shlakobokun-question', 'normal-text-size');
     const countryHint = document.getElementById('country-hint');
     if (countryHint) { countryHint.hidden = true; countryHint.textContent = ''; }
     const memeVideo = document.getElementById('meme-video');
