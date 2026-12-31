@@ -1290,3 +1290,7 @@ header,
 }
 #final-answer-submit { width:100%; }
 #final-answer-submit:disabled { opacity:.55; cursor:not-allowed; }
+
+
+/* Ведущий не показывает подпись «Отвечают вслух» на экране вопроса */
+#question-overlay #buzz-status { display: none !important; }
