@@ -700,7 +700,7 @@ function handleState(state) {
       if (musicToggle) musicToggle.textContent = '▶ Воспроизвести';
     } else if (audio && isMusicQuestion) {
       const trackNumber = Number(key.split('_')[1]) + 1;
-      const source = trackNumber === 2 ? 'assets/uganda-melody/song2%20.mp3' : `assets/uganda-melody/song${trackNumber}.mp3`;
+      const source = `assets/uganda-melody/song${trackNumber}.mp3`;
       if (audio.dataset.questionKey !== key) {
         audio.pause();
         audio.src = source;
