@@ -398,18 +398,19 @@ function handleState(state) {
       ? (ROUND_MODIFIERS[Number(state.round)] || []).find(item => item.id === modifierId)
       : null;
     const countryHint = document.getElementById('country-hint');
-    const countrySymbols = {
-      '3_0': '💃',
-      '3_1': '🧜‍♀️',
-      '3_2': '⛰️✝️',
-      '3_3': '🚌',
-      '3_4': '🗼'
+    const countryScenes = {
+      '3_0': '<span class="scene-main">💃</span><span class="scene-side">🪭</span><span class="scene-back">🎸</span>',
+      '3_1': '<span class="scene-main">🧜‍♀️</span><span class="scene-side">🧱</span><span class="scene-back">⛵</span>',
+      '3_2': '<span class="scene-main">🗿</span><span class="scene-side">🪶</span><span class="scene-back">🎉</span>',
+      '3_3': '<span class="scene-main">🚌</span><span class="scene-side">🏝️</span><span class="scene-back">🥭</span>',
+      '3_4': '<span class="scene-main">🏛️</span><span class="scene-side">🚣</span><span class="scene-back">🍋</span>'
     };
     if (countryHint) {
-      const symbol = Number(state.round) === 1 ? countrySymbols[key] : '';
-      countryHint.textContent = symbol || '';
-      countryHint.hidden = !symbol || Boolean(modifier);
-      countryHint.dataset.questionKey = symbol ? key : '';
+      const scene = Number(state.round) === 1 ? countryScenes[key] : '';
+      countryHint.innerHTML = scene || '';
+      countryHint.hidden = !scene || Boolean(modifier);
+      countryHint.dataset.questionKey = scene ? key : '';
+      countryHint.classList.toggle('has-scene', Boolean(scene) && !modifier);
     }
     const imageEl = document.getElementById('q-image');
     const image2El = document.getElementById('q-image-2');
