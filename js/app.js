@@ -611,7 +611,7 @@ function handleState(state) {
       logicImages.innerHTML = qa.images.map((src, index) => `<img src="${src}" alt="Подсказка ${index + 1}" loading="eager">`).join('');
       logicImages.hidden = false;
       if (textEl) textEl.hidden = true;
-    } else if (qa.image && imageEl && ((Number(state.round) === 2 && key.startsWith('2_')) || (Number(state.round) === 1 && (key.startsWith('0_') || key.startsWith('1_') || key.startsWith('4_'))))) {
+    } else if (qa.image && imageEl && ((Number(state.round) === 2 && (key.startsWith('0_') || key.startsWith('2_'))) || (Number(state.round) === 1 && (key.startsWith('0_') || key.startsWith('1_') || key.startsWith('4_'))))) {
       imageEl.onerror = function () {
         imageEl.hidden = true;
         if (textEl) { textEl.hidden = false; textEl.textContent = 'Не удалось загрузить изображение: ' + qa.image; }
