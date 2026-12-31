@@ -9,7 +9,7 @@ const CATEGORIES = [
 const FINAL_CATEGORIES = [
   'Я карта',
   'ИИ',
-  'Что было дальше?',
+  'Сладости',
   'В прошлое'
 ];
 
