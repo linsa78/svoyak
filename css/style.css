@@ -999,3 +999,43 @@ header,
     border-radius: 20px;
   }
 }
+
+
+/* Маленькие анимированные подсказки-символы стран для «Новогодних традиций» */
+.country-hint[hidden] { display: none !important; }
+.country-hint {
+  position: absolute;
+  right: clamp(24px, 7vw, 110px);
+  bottom: clamp(30px, 8vh, 90px);
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: clamp(76px, 10vw, 132px);
+  height: clamp(76px, 10vw, 132px);
+  border: 1px solid rgba(241, 217, 145, .48);
+  border-radius: 28px;
+  background: radial-gradient(circle at 35% 25%, rgba(49, 112, 95, .9), rgba(7, 31, 35, .92));
+  box-shadow: 0 12px 38px rgba(0,0,0,.3), 0 0 28px rgba(241,217,145,.12);
+  font-size: clamp(2.8rem, 5vw, 4.5rem);
+  line-height: 1;
+  animation: country-hint-float 3s ease-in-out infinite;
+  user-select: none;
+  pointer-events: none;
+}
+@keyframes country-hint-float {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-12px) rotate(4deg); }
+}
+@media (max-width: 700px) {
+  .country-hint {
+    right: 14px;
+    bottom: 18px;
+    width: 68px;
+    height: 68px;
+    border-radius: 18px;
+    font-size: 2.4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .country-hint { animation: none; }
+}
