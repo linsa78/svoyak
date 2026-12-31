@@ -25,27 +25,27 @@ const QUESTIONS = {
   // Где логика? — ассоциации с несколькими значениями одного слова
   '4_0': {
     q: 'Что общего у четырёх изображений?',
-    a: 'Ключ: от замка, водный ключ, музыкальный ключ и ключ к разгадке.',
+    a: 'Ключ',
     images: ['assets/logic/logic-100-1.jpg', 'assets/logic/logic-100-2.jpg', 'assets/logic/logic-100-3.jpg', 'assets/logic/logic-100-4.jpg']
   },
   '4_1': {
     q: 'Какое слово объединяет эти изображения?',
-    a: 'Корень: дерева, зуба, математический корень и корень слова.',
+    a: 'Нить',
     images: ['assets/logic/logic-200-1.jpg', 'assets/logic/logic-200-2.jpg', 'assets/logic/logic-200-3.jpg', 'assets/logic/logic-200-4.jpg']
   },
   '4_2': {
     q: 'Какое понятие связывает все четыре изображения?',
-    a: 'Возрождение: феникс, огонь, рассвет и обновление.',
+    a: 'Корень',
     images: ['assets/logic/logic-300-1.jpg', 'assets/logic/logic-300-2.jpg', 'assets/logic/logic-300-3.jpg', 'assets/logic/logic-300-4.jpg']
   },
   '4_3': {
     q: 'Что общего у этих изображений?',
-    a: 'Линия: линия метро, линия измерения, строка текста и телефонная линия.',
+    a: 'Линия',
     images: ['assets/logic/logic-400-1.jpg', 'assets/logic/logic-400-2.jpg', 'assets/logic/logic-400-3.jpg', 'assets/logic/logic-400-4.jpg']
   },
   '4_4': {
     q: 'Какое слово зашифровано в этих четырёх изображениях?',
-    a: 'Нить: швейная нить, нить повествования и нить рассуждения.',
+    a: 'Возрождение',
     images: ['assets/logic/logic-500-1.jpg', 'assets/logic/logic-500-2.jpg', 'assets/logic/logic-500-3.jpg', 'assets/logic/logic-500-4.jpg']
   },
 
