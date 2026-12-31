@@ -632,7 +632,7 @@ function handleState(state) {
     const audio = document.getElementById('question-audio');
     const musicToggle = document.getElementById('music-toggle');
     const musicStop = document.getElementById('music-stop');
-    const isMusicQuestion = Number(state.round) === 2 && key.startsWith('2_') && Boolean(questionSet[key]);
+    const isMusicQuestion = Number(state.round) === 2 && key.startsWith('4_') && Boolean(questionSet[key]);
     if (musicControls) musicControls.hidden = !isMusicQuestion;
     if (audio && !isMusicQuestion) {
       audio.pause();
