@@ -889,9 +889,11 @@ function renderFinalHost(state, players) {
   const betsEl = document.getElementById('final-bets');
   const btnShow = document.getElementById('btn-show-final-q');
   const btnController = document.getElementById('btn-final-controller');
+  const btnApply = document.getElementById('btn-apply-final');
   const overlay = document.getElementById('question-overlay');
 
   if (btnController) btnController.hidden = false;
+  if (btnApply) btnApply.hidden = state.phase !== 'final_review';
 
   if (state.phase === 'final_pick') {
     // Выбор категории
@@ -948,14 +950,12 @@ function renderFinalHost(state, players) {
     if (overlay) overlay.hidden = true;
     if (btnShow) btnShow.hidden = true;
     if (betsEl) betsEl.innerHTML = '<div class="final-bet-row"><span class="fb-name">Ответы проверены. Нажми кнопку, чтобы объявить победителя.</span></div>';
-    const btnApply = document.getElementById('btn-apply-final');
     if (btnApply) btnApply.hidden = false;
   } else if (state.phase === 'final_done') {
     if (wrap) wrap.style.display = 'none';
     if (panel) panel.hidden = false;
     if (title) title.textContent = 'ИТОГИ ФИНАЛА';
     if (btnShow) btnShow.hidden = true;
-    const btnApply = document.getElementById('btn-apply-final');
     if (btnApply) btnApply.hidden = true;
     if (overlay) overlay.hidden = true;
 
@@ -1315,12 +1315,6 @@ function startPlayer(room, name) {
             if (answerSent) answerSent.hidden = true;
           }
         });
-      } else if (phase === 'final_review') {
-        const answerArea = document.getElementById('final-answer-area');
-        if (answerArea) answerArea.hidden = true;
-        if (betForm) betForm.hidden = true;
-        if (betDone) betDone.hidden = true;
-        if (finalHint) finalHint.textContent = 'Ответы проверены. Жди объявления победителя!';
       } else if (phase === 'final_review') {
         const answerArea = document.getElementById('final-answer-area');
         if (answerArea) answerArea.hidden = true;
