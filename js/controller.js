@@ -51,8 +51,10 @@ if (!controllerRoom) {
       const players = data.players || {};
       if (state.phase === 'final_question') {
         statusEl.textContent = 'Финал: отметьте ответы игроков. Здесь же можно вручную менять баллы.';
-        const qa = CONTROLLER_FINAL_QUESTIONS[state.finalCategory ?? 0];
-        questionEl.innerHTML = qa ? '<div class="controller-qa-card"><div class="controller-qa-label">ВОПРОС</div><div class="controller-qa-text">' + controllerEscape(qa.q) + '</div><div class="controller-qa-label">ПРАВИЛЬНЫЙ ОТВЕТ</div><div class="controller-qa-text controller-qa-answer">' + controllerEscape(qa.a) + '</div></div>' : '';
+        const submitted = Object.values(players).filter(p => p.finalAnswer !== null && p.finalAnswer !== undefined);
+        questionEl.innerHTML = '<div class="controller-qa-card"><div class="controller-qa-label">ВОПРОС</div><div class="controller-qa-text">' + controllerEscape(state.finalQuestion || 'Вопрос ещё не добавлен.') + '</div><div class="controller-qa-label">ОТВЕТЫ ИГРОКОВ</div>' +
+          (submitted.length ? submitted.map(p => '<div class="controller-qa-text"><strong>' + controllerEscape(p.name || 'Игрок') + ':</strong> ' + controllerEscape(p.finalAnswer) + '</div>').join('') : '<div class="controller-qa-text">Пока никто не отправил ответ.</div>') +
+          '</div>';
       } else if (state.phase === 'final_done') {
         statusEl.textContent = 'Финал завершён. Можно проверить и при необходимости исправить итоговые баллы.';
         questionEl.textContent = 'Финал завершён.';
