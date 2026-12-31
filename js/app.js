@@ -7,10 +7,10 @@ const CATEGORIES = [
 ];
 
 const FINAL_CATEGORIES = [
-  'Я карта',
-  'ИИ',
-  'Сладости',
-  'В прошлое'
+  'Купюра',
+  'По глазам',
+  'По фото',
+  'Рандомные вопросы'
 ];
 
 const ROUND_VALUES = {
@@ -163,10 +163,10 @@ function getCategories(round) {
 
 // Материалы финала. Для первых двух категорий используются загруженные изображения.
 const FINAL_CONTENT = {
-  0: { type: 'image', images: ['assets/final/ya-karta/cuba.jpg'], q: '', a: '' },
-  1: { type: 'images', images: ['assets/final/ii/ai.jpg', 'assets/final/ii/real.jpg'], q: '', a: '' },
-  2: { type: 'video', video: 'assets/final/chto-bilo-dalshe/video.mp4', pauseAt: 3.5, q: '', a: '' },
-  3: { type: 'text', q: '', a: '' }
+  0: { type: 'text', q: '', a: '' }, // Купюра
+  1: { type: 'text', q: '', a: '' }, // По глазам
+  2: { type: 'text', q: '', a: '' }, // По фото
+  3: { type: 'text', q: '', a: '' }  // Рандомные вопросы
 };
 
 let audioCtx = null;
@@ -954,6 +954,7 @@ async function pickFinalCategory(ci) {
   Object.keys(players).forEach(id => {
     updates[`players/${id}/finalBet`] = null;
     updates[`players/${id}/finalResult`] = null;
+    updates[`players/${id}/finalAnswer`] = null;
   });
   updates['state/phase'] = 'final_betting';
   updates['state/finalCategory'] = ci;
