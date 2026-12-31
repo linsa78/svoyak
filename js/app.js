@@ -474,6 +474,7 @@ function handleState(state) {
       countryHint.classList.toggle('has-scene', Boolean(scene) && !modifier);
     }
     const imageEl = document.getElementById('q-image');
+    overlay.classList.toggle('shlakobokun-question', Number(state.round) === 2 && key.startsWith('2_'));
     const image2El = document.getElementById('q-image-2');
     const logicImages = document.getElementById('logic-images');
     if (logicImages) { logicImages.hidden = true; logicImages.innerHTML = ''; }
