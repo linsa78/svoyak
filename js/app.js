@@ -504,7 +504,7 @@ function handleState(state) {
     if (logicImages) { logicImages.hidden = true; logicImages.innerHTML = ''; }
     const memeVideo = document.getElementById('meme-video');
     const memeVideoButton = document.getElementById('meme-video-play');
-    const isMemeQuestion = Number(state.round) === 1 && key.startsWith('0_');
+    const isMemeQuestion = Number(state.round) === 1 && key.startsWith('0_') && key !== '0_2';
     const memeFiles = [
       'assets/memes/meme-100.mp4',
       'assets/memes/meme-200.mp4',
