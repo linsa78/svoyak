@@ -785,9 +785,13 @@ function handleState(state) {
       }
     }
     if (textEl) {
-      textEl.textContent = item.q || '';
+      const finalText = state.finalQuestion || item.q || '';
+      textEl.textContent = finalText;
       textEl.hidden = item.type === 'image' || item.type === 'images' || item.type === 'video';
-      if (item.type === 'text') textEl.hidden = false;
+      if (item.type === 'text') {
+        textEl.hidden = false;
+        textEl.style.display = 'block';
+      }
     }
     if (finalVideo) {
       if (item.type === 'video') {
