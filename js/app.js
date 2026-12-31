@@ -18,7 +18,7 @@ const ROUND_VALUES = {
   2: [500, 700, 1000, 1200, 1500]
 };
 
-const MAX_PLAYERS = 3;
+const MAX_PLAYERS = 9;
 
 // Обычные вопросы
 const QUESTIONS = {
