@@ -393,6 +393,20 @@ function handleState(state) {
     const ansEl = document.getElementById('q-answer');
     const questionSet = Number(state.round) === 2 ? ROUND2_QUESTIONS : QUESTIONS;
     const qa = questionSet[key] || { q: '', a: '' };
+    const countryHint = document.getElementById('country-hint');
+    const countrySymbols = {
+      '3_0': '💃',
+      '3_1': '🧜‍♀️',
+      '3_2': '⛰️✝️',
+      '3_3': '🚌',
+      '3_4': '🗼'
+    };
+    if (countryHint) {
+      const symbol = Number(state.round) === 1 ? countrySymbols[key] : '';
+      countryHint.textContent = symbol || '';
+      countryHint.hidden = !symbol || Boolean(modifier);
+      countryHint.dataset.questionKey = symbol ? key : '';
+    }
     const modifierId = state.activeModifier || null;
     const modifier = modifierId
       ? (ROUND_MODIFIERS[Number(state.round)] || []).find(item => item.id === modifierId)
@@ -550,6 +564,8 @@ function handleState(state) {
       buzzStatus.textContent = '';
     }
   } else if (state.phase === 'final_question') {
+    const countryHint = document.getElementById('country-hint');
+    if (countryHint) { countryHint.hidden = true; countryHint.textContent = ''; }
     const memeVideo = document.getElementById('meme-video');
     const memeVideoButton = document.getElementById('meme-video-play');
     if (memeVideo) { memeVideo.pause(); memeVideo.hidden = true; }
