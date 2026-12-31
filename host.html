@@ -93,7 +93,7 @@
           const ans = document.getElementById('q-answer');
           const state = window.currentHostState;
           const image = document.getElementById('q-image');
-          if (state && state.phase === 'final_question' && Number(state.finalCategory) === 0 && image) {
+          if (state && state.phase === 'final_question' && [0, 1].includes(Number(state.finalCategory)) && image) {
             const revealed = image.dataset.finalRevealed === '1';
             const nextSrc = revealed ? image.dataset.finalHiddenImage : image.dataset.finalOriginalImage;
             if (nextSrc) {
@@ -101,7 +101,7 @@
               image.dataset.finalRevealed = revealed ? '0' : '1';
             }
             if (ans) {
-              ans.textContent = revealed ? '' : 'Норвегия';
+              ans.textContent = revealed ? '' : (state.finalAnswer || '');
               ans.hidden = revealed;
             }
           } else if (ans) {
