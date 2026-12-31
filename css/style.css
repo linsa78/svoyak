@@ -1237,3 +1237,15 @@ header,
     font-size: clamp(20px, 4.2vw, 26px) !important;
   }
 }
+
+/* В «Ближе к правде» сохраняем прежний размер текста */
+#question-overlay.normal-text-size .q-text:not([hidden]) {
+  font-size: clamp(16px, 1.35vw, 22px) !important;
+  line-height: 1.35 !important;
+}
+@media (max-height: 700px) {
+  #question-overlay.normal-text-size .q-text:not([hidden]) {
+    font-size: 16px !important;
+    line-height: 1.28 !important;
+  }
+}
