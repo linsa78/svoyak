@@ -964,7 +964,15 @@ async function pickFinalCategory(ci) {
 async function showFinalQuestion() {
   if (!hostRoom) return;
   forceClosed = false;
-  await db.ref(`rooms/${hostRoom}/state`).update({ phase: 'final_question' });
+  const stateRef = db.ref(`rooms/${hostRoom}/state`);
+  const snap = await stateRef.once('value');
+  const state = snap.val() || {};
+  const item = FINAL_CONTENT[state.finalCategory ?? 0] || { q: '', a: '' };
+  await stateRef.update({
+    phase: 'final_question',
+    finalQuestion: item.q || '',
+    finalAnswer: item.a || ''
+  });
 }
 
 async function setFinalResult(playerId, result) {
@@ -1232,6 +1240,8 @@ function startPlayer(room, name) {
       if (finalArea) finalArea.hidden = false;
 
       if (phase === 'final_pick') {
+        const answerArea = document.getElementById('final-answer-area');
+        if (answerArea) answerArea.hidden = true;
         if (finalHint) finalHint.textContent = 'Жди выбор категории...';
         if (betForm) betForm.hidden = true;
         if (betDone) betDone.hidden = true;
@@ -1256,9 +1266,28 @@ function startPlayer(room, name) {
         });
       } else if (phase === 'final_question') {
         if (betForm) betForm.hidden = true;
-        if (betDone) betDone.hidden = false;
-        if (finalHint) finalHint.textContent = 'Отвечай вслух ведущему!';
+        if (betDone) betDone.hidden = true;
+        if (finalHint) finalHint.textContent = 'Введи ответ и отправь его ведущему.';
+        const answerArea = document.getElementById('final-answer-area');
+        const answerInput = document.getElementById('final-answer-input');
+        const answerSubmit = document.getElementById('final-answer-submit');
+        const answerSent = document.getElementById('final-answer-sent');
+        if (answerArea) answerArea.hidden = false;
+        db.ref(`rooms/${room}/players/${playerId}/finalAnswer`).once('value').then(aSnap => {
+          const submitted = aSnap.val();
+          if (submitted !== null && submitted !== undefined) {
+            if (answerInput) { answerInput.value = submitted; answerInput.disabled = true; }
+            if (answerSubmit) answerSubmit.disabled = true;
+            if (answerSent) answerSent.hidden = false;
+          } else {
+            if (answerInput) answerInput.disabled = false;
+            if (answerSubmit) answerSubmit.disabled = false;
+            if (answerSent) answerSent.hidden = true;
+          }
+        });
       } else if (phase === 'final_done') {
+        const answerArea = document.getElementById('final-answer-area');
+        if (answerArea) answerArea.hidden = true;
         if (betForm) betForm.hidden = true;
         if (betDone) betDone.hidden = true;
         if (finalHint) finalHint.textContent = 'Игра окончена!';
@@ -1327,10 +1356,41 @@ function startPlayer(room, name) {
       let bet = parseInt(betInput.value, 10);
       if (isNaN(bet) || bet < 0) bet = 0;
       if (bet > myScore) bet = myScore;
-      await db.ref(`rooms/${playerRoom}/players/${playerId}/finalBet`).set(bet);
+      const betRef = db.ref(`rooms/${playerRoom}/players/${playerId}/finalBet`);
+      await betRef.transaction(current => current === null || current === undefined ? bet : undefined);
       if (betForm) betForm.hidden = true;
       if (betDone) betDone.hidden = false;
       if (myBetDisplay) myBetDisplay.textContent = bet;
+    };
+  }
+
+  const finalAnswerInput = document.getElementById('final-answer-input');
+  const finalAnswerSubmit = document.getElementById('final-answer-submit');
+  if (finalAnswerSubmit && finalAnswerInput) {
+    finalAnswerSubmit.onclick = async () => {
+      const answer = finalAnswerInput.value.trim();
+      if (!answer) {
+        if (finalHint) finalHint.textContent = 'Сначала введи ответ.';
+        return;
+      }
+      finalAnswerSubmit.disabled = true;
+      const answerRef = db.ref(`rooms/${playerRoom}/players/${playerId}/finalAnswer`);
+      try {
+        const result = await answerRef.transaction(current => current === null || current === undefined ? answer : undefined);
+        if (result.committed) {
+          finalAnswerInput.disabled = true;
+          const sent = document.getElementById('final-answer-sent');
+          if (sent) sent.hidden = false;
+          if (finalHint) finalHint.textContent = 'Ответ отправлен. Изменить его нельзя.';
+        } else {
+          finalAnswerSubmit.disabled = true;
+          finalAnswerInput.disabled = true;
+          if (finalHint) finalHint.textContent = 'Ответ уже был отправлен.';
+        }
+      } catch (error) {
+        finalAnswerSubmit.disabled = false;
+        if (finalHint) finalHint.textContent = 'Не удалось отправить ответ. Проверь подключение.';
+      }
     };
   }
 }
